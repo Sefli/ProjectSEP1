@@ -245,19 +245,3 @@ public class GameCollectionModelManager implements GameCollectionModel
     }
   }
 }
-
-
-
-
-
-private Game findInLibrary(GameList library, Game wanted)
-{
-  for (Game game : library.getAllGames())
-  {
-    if (game.equals(wanted))
-    {
-      return game;
-    }
-  }
-  return null;
-}
