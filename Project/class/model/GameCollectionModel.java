@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public interface GameCollectionModel
 {
-  Game getGamer();
+  Gamer getGamer();
 
   void loadData();
   void saveData();
