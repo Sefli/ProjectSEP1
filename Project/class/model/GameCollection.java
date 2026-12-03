@@ -76,6 +76,11 @@ public class GameCollection
     return listManager.getVisibleGames(allGames).searchByTitle(title);
   }
 
+  public GameList searchByGenre(String genre)
+  {
+    return listManager.getVisibleGames(allGames).searchByGenre(genre);
+  }
+
   public GameList getRecentlyAdded()
   {
     return listManager.getVisibleGames(allGames).getRecentlyAdded(RECENTLY_ADDED_COUNT);

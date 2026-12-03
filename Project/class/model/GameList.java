@@ -88,6 +88,20 @@ public class GameList
     return result;
   }
 
+  public GameList searchByGenre(String genre)
+  {
+    GameList result = new GameList();
+    String text_genre = genre == null ? "" : genre.trim().toLowerCase();
+    for (Game game : games)
+    {
+      if (text_genre.isEmpty() || game.getGenre().equalsIgnoreCase(text_genre))
+      {
+        result.addGame(game);
+      }
+    }
+    return result;
+  }
+
   public GameList getRecentlyAdded(int count)
   {
     if (count < 0 || count > games.size())
