@@ -1,13 +1,15 @@
 package model;
 
+import utils.PersistenceException;
+
 import java.util.ArrayList;
 
 public interface GameCollectionModel
 {
   Gamer getGamer();
 
-  void loadData();
-  void saveData();
+  void loadData() throws PersistenceException;
+  void saveData() throws PersistenceException;
 
   Game addGame(String title, String genre, Date releaseDate);
   void editGame(Game game, String title, String genre, Date releaseDate);
