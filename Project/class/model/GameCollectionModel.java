@@ -53,7 +53,6 @@ public interface GameCollectionModel
   void addSharedGame(Friend friend, Game game);
 
   Profile getProfile();
-
   GameList getProfileGames();
 
   void updateProfile(String nickname, String description, ArrayList<Game> profileGames);
