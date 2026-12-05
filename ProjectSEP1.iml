@@ -6,7 +6,15 @@
       <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
     </content>
     <orderEntry type="inheritedJdk" />
-    <orderEntry type="library" name="XmlJsonParser-1.5" level="application" />
+    <orderEntry type="module-library">
+      <library name="XmlJsonParser-1.5">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/Project/lib/XmlJsonParser-1.5.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>
