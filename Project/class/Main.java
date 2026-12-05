@@ -9,7 +9,7 @@ public class Main extends Application {
     public void start(Stage stage) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/MainDashboard.fxml"));
         Scene scene = new Scene(loader.load());
-        stage.setTitle("Game Library");
+        stage.setTitle("Game Collection");
         stage.setScene(scene);
         stage.show();
     }

@@ -34,7 +34,7 @@
       </HBox>
       <HBox prefHeight="38.0" prefWidth="610.0" style="-fx-background-color: #1b2838;">
          <children>
-            <ToggleButton mnemonicParsing="false" prefHeight="29.0" prefWidth="183.0" style="-fx-background-color: #64dfdf; -fx-text-fill: #0b0e14; -fx-font-weight: bold;" text="Game Library" textFill="#0a0c12">
+            <ToggleButton mnemonicParsing="false" prefHeight="29.0" prefWidth="183.0" style="-fx-background-color: #64dfdf; -fx-text-fill: #0b0e14; -fx-font-weight: bold;" text="Game Collection" textFill="#0a0c12">
                <font>
                   <Font name="System Bold" size="15.0" />
                </font>

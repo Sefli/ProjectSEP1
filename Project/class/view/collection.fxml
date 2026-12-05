@@ -19,7 +19,7 @@
     <TextField fx:id="globalSearchField" promptText="Search games" onAction="#onSearchGames" maxWidth="340" style="-fx-background-color:#121824;-fx-control-inner-background:#121824;-fx-text-fill:#e8eef5;-fx-prompt-text-fill:#8797a8;-fx-border-color:#34475c;-fx-border-radius:4;"/>
   </HBox>
   <HBox style="-fx-background-color:#121824;-fx-padding:7 18;">
-    <ToggleButton fx:id="gameLibraryToggle" text="Game Library" selected="true" onAction="#onOpenGameLibrary" style="-fx-background-color:#64dfdf;-fx-text-fill:#0b0e14;-fx-font-weight:bold;-fx-font-size:15px;"/>
+    <ToggleButton fx:id="gameLibraryToggle" text="Game Collection" selected="true" onAction="#onOpenGameLibrary" style="-fx-background-color:#64dfdf;-fx-text-fill:#0b0e14;-fx-font-weight:bold;-fx-font-size:15px;"/>
   </HBox>
   <HBox spacing="12" VBox.vgrow="ALWAYS" style="-fx-padding:12 16 8 16;">
     <ScrollPane fitToWidth="true" HBox.hgrow="ALWAYS" style="-fx-background:#0b0e14;-fx-background-color:#0b0e14;"><content>
