@@ -17,6 +17,7 @@ public class ViewHandler
   private Object loadedController;
 
   private LibraryViewController libraryViewController;
+  private ManageGameViewController manageGameViewController;
 
   public ViewHandler(GameCollectionModel model)
   {
@@ -50,6 +51,19 @@ public class ViewHandler
             libraryViewController.reset();
           }
           root = libraryViewController.getRoot();
+          break;
+        case "manageGame":
+          if (manageGameViewController == null)
+          {
+            root = loadView("ManageGame.fxml");
+            manageGameViewController = (ManageGameViewController) loadedController;
+            manageGameViewController.init(this, model, viewState, root);
+          }
+          else
+          {
+            manageGameViewController.reset();
+          }
+          root = manageGameViewController.getRoot();
           break;
       }
     }
