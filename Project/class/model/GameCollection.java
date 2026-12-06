@@ -67,7 +67,8 @@ public class GameCollection
       throw new IllegalArgumentException("Invalid input");
     }
     if (Double.isNaN(playtimeHours) || Double.isInfinite(playtimeHours)
-        || playtimeHours < 0 || status == null)
+        || playtimeHours < 0 || status == null
+        || (notes != null && notes.trim().length() > Game.MAX_NOTES_LENGTH))
     {
       throw new IllegalArgumentException("Invalid input");
     }

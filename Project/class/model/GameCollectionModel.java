@@ -12,14 +12,17 @@ public interface GameCollectionModel
   void saveData() throws PersistenceException;
   String getLoadMessage();
 
+  String validateGame(String title, String genre, String releaseYear, String developer);
   Game addGame(String title, String genre, int releaseYear, String developer) throws PersistenceException;
   void editGame(Game game, String title, String genre, int releaseYear, String developer) throws PersistenceException;
   void removeGame(Game game) throws PersistenceException;
+  String validateActivity(String playtimeHours, GameStatus status, String notes);
   void updateGameStatus(Game game, double playtimeHours, GameStatus status,
       String notes) throws PersistenceException;
 
   GameList getAllGames();
   GameList getVisibleGames();
+  String validateSearchText(String text);
   GameList searchByTitle(String title);
   GameList searchByGenre(String genre);
   GameList getRecentlyAdded();
@@ -55,10 +58,12 @@ public interface GameCollectionModel
   void removeFriend(Friend friend) throws PersistenceException;
   FriendList getAllFriends();
 
+  String validateSharedGame(Game game, String friendName);
   void addSharedGame(Game game, String friendName) throws PersistenceException;
 
   Profile getProfile();
   GameList getProfileGames();
 
+  String validateProfile(String nickname, String description, ArrayList<Game> profileGames);
   void updateProfile(String nickname, String description, ArrayList<Game> profileGames) throws PersistenceException;
 }
