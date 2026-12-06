@@ -27,6 +27,10 @@ public interface GameCollectionModel
   void addToPlanned(Game game);
   void addToHidden(Game game);
 
+  void removeFromFavorites(Game game);
+  void removeFromPlanned(Game game);
+  void removeFromHidden(Game game);
+
   void moveBackToGameCollection(Game game);
 
   boolean isFavorite(Game game);

@@ -34,7 +34,6 @@ public class ListManager
     {
       throw new NullPointerException("Invalid input");
     }
-    moveBackToGameCollection(game);
     favorites.addGame(game);
   }
 
@@ -44,7 +43,6 @@ public class ListManager
     {
       throw new NullPointerException("Invalid input");
     }
-    moveBackToGameCollection(game);
     planned.addGame(game);
   }
 
@@ -54,8 +52,22 @@ public class ListManager
     {
       throw new NullPointerException("Invalid input");
     }
-    moveBackToGameCollection(game);
     hidden.addGame(game);
+  }
+
+  public void removeFromFavorites(Game game)
+  {
+    favorites.removeGame(game);
+  }
+
+  public void removeFromPlanned(Game game)
+  {
+    planned.removeGame(game);
+  }
+
+  public void removeFromHidden(Game game)
+  {
+    hidden.removeGame(game);
   }
 
   public void moveBackToGameCollection(Game game)

@@ -97,6 +97,21 @@ public class GameCollectionModelManager implements GameCollectionModel
     collection().getListManager().addToHidden(game);
   }
 
+  @Override public void removeFromFavorites(Game game)
+  {
+    collection().getListManager().removeFromFavorites(game);
+  }
+
+  @Override public void removeFromPlanned(Game game)
+  {
+    collection().getListManager().removeFromPlanned(game);
+  }
+
+  @Override public void removeFromHidden(Game game)
+  {
+    collection().getListManager().removeFromHidden(game);
+  }
+
   @Override public void moveBackToGameCollection(Game game)
   {
     collection().getListManager().moveBackToGameCollection(game);
