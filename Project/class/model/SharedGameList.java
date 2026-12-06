@@ -13,7 +13,7 @@ public class SharedGameList
 
   public void addSharedGame(SharedGame sharedGame)
   {
-    if (sharedGames == null)
+    if (sharedGame == null)
     {
       throw new NullPointerException("Invalid input");
     }
@@ -26,7 +26,7 @@ public class SharedGameList
 
   public void removeSharedGame(SharedGame sharedGame)
   {
-    if (sharedGames == null)
+    if (sharedGame == null)
     {
       throw new NullPointerException("Invalid input");
     }

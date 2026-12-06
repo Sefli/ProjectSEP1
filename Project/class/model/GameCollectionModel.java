@@ -11,8 +11,8 @@ public interface GameCollectionModel
   void loadData() throws PersistenceException;
   void saveData() throws PersistenceException;
 
-  Game addGame(String title, String genre, Date releaseDate);
-  void editGame(Game game, String title, String genre, Date releaseDate);
+  Game addGame(String title, String genre, int releaseYear, String developer);
+  void editGame(Game game, String title, String genre, int releaseYear, String developer);
   void removeGame(Game game);
   void updateGameStatus(Game game, double playtimeHours, GameStatus status,
       String notes);

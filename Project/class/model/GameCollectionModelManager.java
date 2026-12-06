@@ -36,14 +36,14 @@ public class GameCollectionModelManager implements GameCollectionModel
     return gamer;
   }
 
-  @Override public Game addGame(String title, String genre, Date releaseDate)
+  @Override public Game addGame(String title, String genre, int releaseYear, String developer)
   {
-    return collection().addGame(title, genre, releaseDate);
+    return collection().addGame(title, genre, releaseYear, developer);
   }
 
-  @Override public void editGame(Game game, String title, String genre, Date releaseDate)
+  @Override public void editGame(Game game, String title, String genre, int releaseYear, String developer)
   {
-    collection().editGame(game, title, genre, releaseDate);
+    collection().editGame(game, title, genre, releaseYear, developer);
   }
 
   @Override public void removeGame(Game game)
@@ -206,14 +206,14 @@ public class GameCollectionModelManager implements GameCollectionModel
   {
     if (nickname == null || nickname.isBlank() || profileGames == null)
     {
-      throw new IllegalStateException("Invalid input");
+      throw new IllegalArgumentException("Invalid input");
     }
     GameList check_list = new GameList();
     for (Game game : profileGames)
     {
       if (!collection().getAllGames().contains(game))
       {
-        throw new IllegalStateException("Invalid input");
+        throw new IllegalArgumentException("Invalid input");
       }
       check_list.addGame(game);
     }
