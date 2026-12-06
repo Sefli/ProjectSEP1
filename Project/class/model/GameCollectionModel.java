@@ -11,11 +11,11 @@ public interface GameCollectionModel
   void loadData() throws PersistenceException;
   void saveData() throws PersistenceException;
 
-  Game addGame(String title, String genre, int releaseYear, String developer);
-  void editGame(Game game, String title, String genre, int releaseYear, String developer);
-  void removeGame(Game game);
+  Game addGame(String title, String genre, int releaseYear, String developer) throws PersistenceException;
+  void editGame(Game game, String title, String genre, int releaseYear, String developer) throws PersistenceException;
+  void removeGame(Game game) throws PersistenceException;
   void updateGameStatus(Game game, double playtimeHours, GameStatus status,
-      String notes);
+      String notes) throws PersistenceException;
 
   GameList getAllGames();
   GameList getVisibleGames();
@@ -23,15 +23,15 @@ public interface GameCollectionModel
   GameList searchByGenre(String genre);
   GameList getRecentlyAdded();
 
-  void addToFavorites(Game game);
-  void addToPlanned(Game game);
-  void addToHidden(Game game);
+  void addToFavorites(Game game) throws PersistenceException;
+  void addToPlanned(Game game) throws PersistenceException;
+  void addToHidden(Game game) throws PersistenceException;
 
-  void removeFromFavorites(Game game);
-  void removeFromPlanned(Game game);
-  void removeFromHidden(Game game);
+  void removeFromFavorites(Game game) throws PersistenceException;
+  void removeFromPlanned(Game game) throws PersistenceException;
+  void removeFromHidden(Game game) throws PersistenceException;
 
-  void moveBackToGameCollection(Game game);
+  void moveBackToGameCollection(Game game) throws PersistenceException;
 
   boolean isFavorite(Game game);
   boolean isPlanned(Game game);
@@ -50,14 +50,14 @@ public interface GameCollectionModel
   double getCompletionPercentage();
   double getAveragePlaytime();
 
-  Friend addFriend(String name);
-  void removeFriend(Friend friend);
+  Friend addFriend(String name) throws PersistenceException;
+  void removeFriend(Friend friend) throws PersistenceException;
   FriendList getAllFriends();
 
-  void addSharedGame(Friend friend, Game game);
+  void addSharedGame(Friend friend, Game game) throws PersistenceException;
 
   Profile getProfile();
   GameList getProfileGames();
 
-  void updateProfile(String nickname, String description, ArrayList<Game> profileGames);
+  void updateProfile(String nickname, String description, ArrayList<Game> profileGames) throws PersistenceException;
 }

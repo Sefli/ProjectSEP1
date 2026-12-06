@@ -37,24 +37,30 @@ public class GameCollectionModelManager implements GameCollectionModel
   }
 
   @Override public Game addGame(String title, String genre, int releaseYear, String developer)
+      throws PersistenceException
   {
-    return collection().addGame(title, genre, releaseYear, developer);
+    Game game = collection().addGame(title, genre, releaseYear, developer);
+    saveData();
+    return game;
   }
 
-  @Override public void editGame(Game game, String title, String genre, int releaseYear, String developer)
+  @Override public void editGame(Game game, String title, String genre, int releaseYear, String developer) throws PersistenceException
   {
     collection().editGame(game, title, genre, releaseYear, developer);
+    saveData();
   }
 
-  @Override public void removeGame(Game game)
+  @Override public void removeGame(Game game) throws PersistenceException
   {
     collection().removeGame(game);
     gamer.getProfile().removeProfileGame(game);
+    saveData();
   }
 
-  @Override public void updateGameStatus(Game game, double playtimeHours, GameStatus status, String notes)
+  @Override public void updateGameStatus(Game game, double playtimeHours, GameStatus status, String notes) throws PersistenceException
   {
     collection().updateGameStatus(game, playtimeHours, status, notes);
+    saveData();
   }
 
   @Override public GameList getAllGames()
@@ -83,39 +89,46 @@ public class GameCollectionModelManager implements GameCollectionModel
     return collection().getRecentlyAdded();
   }
 
-  @Override public void addToFavorites(Game game)
+  @Override public void addToFavorites(Game game) throws PersistenceException
   {
     collection().getListManager().addToFavorites(game);
+    saveData();
   }
 
-  @Override public void addToPlanned(Game game)
+  @Override public void addToPlanned(Game game) throws PersistenceException
   {
     collection().getListManager().addToPlanned(game);
+    saveData();
   }
 
-  @Override public void addToHidden(Game game)
+  @Override public void addToHidden(Game game) throws PersistenceException
   {
     collection().getListManager().addToHidden(game);
+    saveData();
   }
 
-  @Override public void removeFromFavorites(Game game)
+  @Override public void removeFromFavorites(Game game) throws PersistenceException
   {
     collection().getListManager().removeFromFavorites(game);
+    saveData();
   }
 
-  @Override public void removeFromPlanned(Game game)
+  @Override public void removeFromPlanned(Game game) throws PersistenceException
   {
     collection().getListManager().removeFromPlanned(game);
+    saveData();
   }
 
-  @Override public void removeFromHidden(Game game)
+  @Override public void removeFromHidden(Game game) throws PersistenceException
   {
     collection().getListManager().removeFromHidden(game);
+    saveData();
   }
 
-  @Override public void moveBackToGameCollection(Game game)
+  @Override public void moveBackToGameCollection(Game game) throws PersistenceException
   {
     collection().getListManager().moveBackToGameCollection(game);
+    saveData();
   }
 
   @Override public boolean isFavorite(Game game)
@@ -188,14 +201,17 @@ public class GameCollectionModelManager implements GameCollectionModel
     return collection().getAllGames().getAveragePlaytime();
   }
 
-  @Override public Friend addFriend(String name)
+  @Override public Friend addFriend(String name) throws PersistenceException
   {
-    return collection().addFriend(name);
+    Friend friend = collection().addFriend(name);
+    saveData();
+    return friend;
   }
 
-  @Override public void removeFriend(Friend friend)
+  @Override public void removeFriend(Friend friend) throws PersistenceException
   {
     collection().removeFriend(friend);
+    saveData();
   }
 
   @Override public FriendList getAllFriends()
@@ -203,9 +219,10 @@ public class GameCollectionModelManager implements GameCollectionModel
     return collection().getAllFriends();
   }
 
-  @Override public void addSharedGame(Friend friend, Game game)
+  @Override public void addSharedGame(Friend friend, Game game) throws PersistenceException
   {
     collection().addSharedGame(friend, game);
+    saveData();
   }
 
   @Override public Profile getProfile()
@@ -219,6 +236,7 @@ public class GameCollectionModelManager implements GameCollectionModel
   }
 
   @Override public void updateProfile(String nickname, String description, ArrayList<Game> profileGames)
+      throws PersistenceException
   {
     if (nickname == null || nickname.isBlank() || profileGames == null)
     {
@@ -245,5 +263,6 @@ public class GameCollectionModelManager implements GameCollectionModel
     {
       profile.addProfileGame(game);
     }
+    saveData();
   }
 }
