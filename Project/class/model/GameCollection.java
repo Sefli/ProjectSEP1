@@ -113,17 +113,23 @@ public class GameCollection
     allFriends.removeFriend(friend);
   }
 
-  public void addSharedGame(Friend friend, Game game)
+  public void addSharedGame(Game game, String friendName)
   {
     if (game == null || !allGames.contains(game))
     {
       throw new IllegalArgumentException("Invalid input");
     }
-    if (friend == null || !allFriends.getAllFriends().contains(friend))
+    if (friendName == null || friendName.isBlank())
     {
       throw new IllegalArgumentException("Invalid input");
     }
-    friend.addShareGame(game);
+    Friend friend = allFriends.getFriendByName(friendName.trim());
+    if (friend == null)
+    {
+      friend = new Friend(friendName);
+      allFriends.addFriend(friend);
+    }
+    friend.addSharedGame(game);
   }
 
   public FriendList getAllFriends()

@@ -235,9 +235,9 @@ public class GameCollectionModelManager implements GameCollectionModel
     return collection().getAllFriends();
   }
 
-  @Override public void addSharedGame(Friend friend, Game game) throws PersistenceException
+  @Override public void addSharedGame(Game game, String friendName) throws PersistenceException
   {
-    collection().addSharedGame(friend, game);
+    collection().addSharedGame(game, friendName);
     saveData();
   }
 

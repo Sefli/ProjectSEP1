@@ -55,7 +55,7 @@ public interface GameCollectionModel
   void removeFriend(Friend friend) throws PersistenceException;
   FriendList getAllFriends();
 
-  void addSharedGame(Friend friend, Game game) throws PersistenceException;
+  void addSharedGame(Game game, String friendName) throws PersistenceException;
 
   Profile getProfile();
   GameList getProfileGames();

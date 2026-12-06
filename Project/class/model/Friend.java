@@ -31,7 +31,7 @@ public class Friend
     return allSharedGames;
   }
 
-  public void addShareGame(Game game)
+  public void addSharedGame(Game game)
   {
     allSharedGames.addSharedGame(new SharedGame(game));
   }
