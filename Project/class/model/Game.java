@@ -1,30 +1,47 @@
 package model;
 
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Objects;
 
 public class Game
 {
+  public static final String[] GENRES = {"Action", "Adventure", "RPG", "Shooter", "Strategy",
+      "Simulation", "Sports", "Racing", "Puzzle", "Other"};
+
+  private int id;
   private String title;
   private String genre;
+  private int releaseYear;
+  private String developer;
   private String notes;
   private double playtimeHours;
 
   private GameStatus status;
 
-  private Date releaseDate;
   private Date dateAdded;
 
-  public Game(String title, String genre, Date releaseDate)
+  public Game(int id, String title, String genre, int releaseYear, String developer)
   {
+    if (id < 1)
+    {
+      throw new IllegalArgumentException("Invalid input");
+    }
+    this.id = id;
     setTitle(title);
     setGenre(genre);
-    setReleaseDate(releaseDate);
+    setReleaseYear(releaseYear);
+    setDeveloper(developer);
 
     this.notes = "";
     this.playtimeHours = 0;
     this.status = new NotStartedStatus();
     this.dateAdded = Date.today();
+  }
+
+  public int getId()
+  {
+    return id;
   }
 
   public String getTitle()
@@ -52,21 +69,42 @@ public class Game
     {
       throw new IllegalArgumentException("Invalid input");
     }
-    this.genre = genre.trim();
+    for (String allowed_genre : GENRES)
+    {
+      if (allowed_genre.equalsIgnoreCase(genre.trim()))
+      {
+        this.genre = allowed_genre;
+        return;
+      }
+    }
+    throw new IllegalArgumentException("Invalid input");
   }
 
-  public Date getReleaseDate()
+  public int getReleaseYear()
   {
-    return this.releaseDate.copy();
+    return releaseYear;
   }
 
-  public void setReleaseDate(Date releaseDate)
+  public void setReleaseYear(int releaseYear)
   {
-    if (releaseDate == null)
+    int min_year = 1950;
+    int max_year = LocalDate.now().getYear() + 10;
+
+    if (releaseYear < min_year || releaseYear > max_year)
     {
       throw new IllegalArgumentException("Invalid input");
     }
-    this.releaseDate = releaseDate.copy();
+    this.releaseYear = releaseYear;
+  }
+
+  public String getDeveloper()
+  {
+    return developer;
+  }
+
+  public void setDeveloper(String developer)
+  {
+    this.developer = developer ==  null ? "" : developer.trim();
   }
 
   public String getNotes()
@@ -119,7 +157,7 @@ public class Game
 
   public Game copy()
   {
-    Game copy = new Game(this.title, this.genre, this.releaseDate);
+    Game copy = new Game(this.id, this.title, this.genre, this.releaseYear, this.developer);
     copy.notes = this.notes;
     copy.playtimeHours = this.playtimeHours;
     copy.status = this.status;
@@ -132,18 +170,17 @@ public class Game
     if (this == obj) return true;
     if (!(obj instanceof Game)) return false;
     Game other = (Game) obj;
-    return title.equalsIgnoreCase(other.title) && genre.equalsIgnoreCase(other.genre)
-        && releaseDate.equals(other.releaseDate);
+    return id == other.id;
   }
 
   @Override public int hashCode()
   {
-    return Objects.hash(title.toLowerCase(), genre.toLowerCase(), releaseDate);
+    return Objects.hash(id);
   }
 
   @Override public String toString()
   {
-    return title + ": (" + genre + ", released " + releaseDate + "), " + status
-        + ", " + playtimeHours + " hours";
+    return title + ": (" + genre + ", developer - " + developer + " released "
+        + releaseYear + "), " + status + ", " + playtimeHours + " hours";
   }
 }

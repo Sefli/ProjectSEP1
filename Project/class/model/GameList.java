@@ -104,7 +104,7 @@ public class GameList
 
   public GameList getRecentlyAdded(int count)
   {
-    if (count < 0 || count > games.size())
+    if (count < 0)
     {
       throw new IllegalArgumentException("Invalid input");
     }

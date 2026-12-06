@@ -4,41 +4,48 @@ public class GameCollection
 {
   private static final int RECENTLY_ADDED_COUNT = 10;
 
+  private int nextId;
+
   private GameList allGames;
   private ListManager listManager;
   private FriendList allFriends;
 
   public GameCollection()
   {
+    this.nextId = 1;
     this.allGames = new GameList();
     this.listManager = new ListManager();
     this.allFriends = new FriendList();
   }
 
-  public Game addGame(String title, String genre, Date releaseDate)
+  public Game addGame(String title, String genre, int releaseYear, String developer)
   {
-    Game game = new Game(title, genre, releaseDate);
+    int id = getFreeId();
+    Game game = new Game(id, title, genre, releaseYear, developer);
+    if (findSameDetails(game, null) != null)
+    {
+      throw new IllegalArgumentException("This game is already in the collection");
+    }
     allGames.addGame(game);
+    nextId = id + 1;
     return game;
   }
 
-  public void editGame(Game game, String title, String genre, Date releaseDate)
+  public void editGame(Game game, String title, String genre, int releaseYear, String developer)
   {
     if (game == null || !allGames.contains(game))
     {
       throw new IllegalArgumentException("Invalid input");
     }
-    Game editedGame = new Game(title, genre, releaseDate);
-    for (Game other : allGames.getAllGames())
+    Game editedGame = new Game(game.getId(), title, genre, releaseYear, developer);
+    if (findSameDetails(editedGame, game) != null)
     {
-      if (other != game && other.equals(editedGame))
-      {
-        throw new IllegalArgumentException("This game is already in the collection");
-      }
+      throw new IllegalArgumentException("This game is already in the collection");
     }
     game.setTitle(title);
     game.setGenre(genre);
-    game.setReleaseDate(releaseDate);
+    game.setReleaseYear(releaseYear);
+    game.setDeveloper(developer);
   }
 
   public void removeGame(Game game)
@@ -118,10 +125,39 @@ public class GameCollection
     {
       throw new IllegalArgumentException("Invalid input");
     }
+    friend.addShareGame(game);
   }
 
   public FriendList getAllFriends()
   {
     return allFriends;
+  }
+
+  private int getFreeId()
+  {
+    int id = nextId;
+    for (Game game : allGames.getAllGames())
+    {
+      if (game.getId() >= id)
+      {
+        id = game.getId() + 1;
+      }
+    }
+    return id;
+  }
+
+  private Game findSameDetails(Game newVersion, Game oldVersion)
+  {
+    for (Game other : allGames.getAllGames())
+    {
+      if (other != oldVersion && other.getTitle().equalsIgnoreCase(newVersion.getTitle())
+          && other.getGenre().equalsIgnoreCase(newVersion.getGenre())
+          && other.getReleaseYear() == newVersion.getReleaseYear()
+          && other.getDeveloper().equalsIgnoreCase(newVersion.getDeveloper()))
+      {
+        return other;
+      }
+    }
+    return null;
   }
 }

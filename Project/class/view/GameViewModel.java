@@ -24,7 +24,7 @@ public class GameViewModel
     this.title = new SimpleStringProperty(game.getTitle());
     this.genre = new SimpleStringProperty(game.getGenre());
     this.releaseYear = new SimpleIntegerProperty(
-        game.getReleaseDate() == null ? 0 : game.getReleaseDate().getYear());
+        game.getReleaseYear());
     this.status = new SimpleStringProperty(
         game.getStatus() == null ? "" : game.getStatus().getName());
     this.playtimeHours = new SimpleDoubleProperty(game.getPlaytimeHours());
