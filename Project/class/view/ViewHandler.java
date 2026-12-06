@@ -6,12 +6,15 @@ import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import model.GameCollectionModel;
 
+import java.io.IOException;
+
 public class ViewHandler
 {
   private Stage primaryStage;
   private Scene currentScene;
   private GameCollectionModel model;
   private ViewState viewState;
+  private Object loadedController;
 
   private LibraryViewController libraryViewController;
 
@@ -31,11 +34,28 @@ public class ViewHandler
   public void openView(String id)
   {
     Region root = null;
-    switch (id)
+    try
     {
-      case "library":
-        root = loadLibraryView("GameCollection.fxml");
-        break;
+      switch (id)
+      {
+        case "library":
+          if (libraryViewController == null)
+          {
+            root = loadView("Library.fxml");
+            libraryViewController = (LibraryViewController) loadedController;
+            libraryViewController.init(this, model, viewState, root);
+          }
+          else
+          {
+            libraryViewController.reset();
+          }
+          root = libraryViewController.getRoot();
+          break;
+      }
+    }
+    catch (IOException e)
+    {
+      e.printStackTrace();
     }
     if (root == null)
     {
@@ -59,28 +79,12 @@ public class ViewHandler
     primaryStage.close();
   }
 
-  private Region loadLibraryView(String fxmlFile)
+  private Region loadView(String fxmlFile) throws IOException
   {
-    if (libraryViewController == null)
-    {
-      try
-      {
-        FXMLLoader loader = new FXMLLoader();
-        loader.setLocation(getClass().getResource(fxmlFile));
-        Region root = loader.load();
-        libraryViewController = loader.getController();
-        libraryViewController.init(this, model, viewState, root);
-      }
-      catch (Exception e)
-      {
-        e.printStackTrace();
-        return null;
-      }
-    }
-    else
-    {
-      libraryViewController.reset();
-    }
-    return libraryViewController.getRoot();
+    FXMLLoader loader = new FXMLLoader();
+    loader.setLocation(getClass().getResource(fxmlFile));
+    Region root = loader.load();
+    loadedController = loader.getController();
+    return root;
   }
 }
