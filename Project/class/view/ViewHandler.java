@@ -19,6 +19,7 @@ public class ViewHandler
   private LibraryViewController libraryViewController;
   private ManageGameViewController manageGameViewController;
   private OrganizeListsViewController organizeListsViewController;
+  private TrackActivityViewController trackActivityViewController;
 
   public ViewHandler(GameCollectionModel model)
   {
@@ -78,6 +79,19 @@ public class ViewHandler
             organizeListsViewController.reset();
           }
           root = organizeListsViewController.getRoot();
+          break;
+        case "trackActivity":
+          if (trackActivityViewController == null)
+          {
+            root = loadView("TrackActivity.fxml");
+            trackActivityViewController = (TrackActivityViewController) loadedController;
+            trackActivityViewController.init(this, model, viewState, root);
+          }
+          else
+          {
+            trackActivityViewController.reset();
+          }
+          root = trackActivityViewController.getRoot();
           break;
       }
     }
