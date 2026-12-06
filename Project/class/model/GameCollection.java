@@ -2,8 +2,6 @@ package model;
 
 public class GameCollection
 {
-  private static final int RECENTLY_ADDED_COUNT = 10;
-
   private int nextId;
 
   private GameList allGames;
@@ -80,17 +78,17 @@ public class GameCollection
 
   public GameList searchByTitle(String title)
   {
-    return listManager.getVisibleGames(allGames).searchByTitle(title);
+    return listManager.getVisibleGames(allGames).searchByTitle(title).sortByTitle();
   }
 
   public GameList searchByGenre(String genre)
   {
-    return listManager.getVisibleGames(allGames).searchByGenre(genre);
+    return listManager.getVisibleGames(allGames).searchByGenre(genre).sortByTitle();
   }
 
   public GameList getRecentlyAdded()
   {
-    return listManager.getVisibleGames(allGames).getRecentlyAdded(RECENTLY_ADDED_COUNT);
+    return listManager.getVisibleGames(allGames).getRecentlyAdded();
   }
 
   public GameList getAllGames()

@@ -64,7 +64,8 @@ public class GameCollectionModelManager implements GameCollectionModel
 
   @Override public GameList getVisibleGames()
   {
-    return collection().getListManager().getVisibleGames(collection().getAllGames());
+    return collection().getListManager().getVisibleGames(collection().getAllGames())
+        .sortByTitle();
   }
 
   @Override public GameList searchByTitle(String title)
@@ -159,7 +160,7 @@ public class GameCollectionModelManager implements GameCollectionModel
         unlistedGames.addGame(game);
       }
     }
-    return unlistedGames;
+    return unlistedGames.sortByTitle();
   }
 
   @Override public int getTotalGames()

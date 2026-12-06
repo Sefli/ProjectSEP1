@@ -102,12 +102,21 @@ public class GameList
     return result;
   }
 
-  public GameList getRecentlyAdded(int count)
+  public GameList sortByTitle()
   {
-    if (count < 0)
+    ArrayList<Game> sorted_list = new ArrayList<>(games);
+    sorted_list.sort((a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
+
+    GameList result = new GameList();
+    for (Game game : sorted_list)
     {
-      throw new IllegalArgumentException("Invalid input");
+      result.addGame(game);
     }
+    return result;
+  }
+
+  public GameList getRecentlyAdded()
+  {
     ArrayList<Game> sorted_list = new ArrayList<>(games);
     Collections.reverse(sorted_list);
 
@@ -127,9 +136,9 @@ public class GameList
     });
 
     GameList result = new GameList();
-    for (int i = 0; i < Math.min(count, sorted_list.size()); i++)
+    for (Game game : sorted_list)
     {
-      result.addGame(sorted_list.get(i));
+      result.addGame(game);
     }
     return result;
   }
