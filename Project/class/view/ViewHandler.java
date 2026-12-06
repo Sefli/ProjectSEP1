@@ -20,6 +20,7 @@ public class ViewHandler
   private ManageGameViewController manageGameViewController;
   private OrganizeListsViewController organizeListsViewController;
   private TrackActivityViewController trackActivityViewController;
+  private SharedGamesViewController sharedGamesViewController;
 
   public ViewHandler(GameCollectionModel model)
   {
@@ -92,6 +93,19 @@ public class ViewHandler
             trackActivityViewController.reset();
           }
           root = trackActivityViewController.getRoot();
+          break;
+        case "sharedGames":
+          if (sharedGamesViewController == null)
+          {
+            root = loadView("SharedGames.fxml");
+            sharedGamesViewController = (SharedGamesViewController) loadedController;
+            sharedGamesViewController.init(this, model, viewState, root);
+          }
+          else
+          {
+            sharedGamesViewController.reset();
+          }
+          root = sharedGamesViewController.getRoot();
           break;
       }
     }
