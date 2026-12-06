@@ -8,8 +8,9 @@ public interface GameCollectionModel
 {
   Gamer getGamer();
 
-  void loadData() throws PersistenceException;
+  void loadData();
   void saveData() throws PersistenceException;
+  String getLoadMessage();
 
   Game addGame(String title, String genre, int releaseYear, String developer) throws PersistenceException;
   void editGame(Game game, String title, String genre, int releaseYear, String developer) throws PersistenceException;

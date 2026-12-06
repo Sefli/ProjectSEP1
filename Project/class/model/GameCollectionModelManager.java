@@ -9,11 +9,13 @@ public class GameCollectionModelManager implements GameCollectionModel
 {
   private Gamer gamer;
   private FileHandler fileHandler;
+  private String loadMessage;
 
   public GameCollectionModelManager()
   {
     this.gamer = new Gamer();
     this.fileHandler = new FileHandler();
+    this.loadMessage = "";
   }
 
   private GameCollection collection()
@@ -21,14 +23,28 @@ public class GameCollectionModelManager implements GameCollectionModel
     return gamer.getGameCollection();
   }
 
-  @Override public void loadData() throws PersistenceException
+  @Override public void loadData()
   {
-    this.gamer = fileHandler.load();
+    try
+    {
+      this.gamer = fileHandler.load();
+      this.loadMessage = "";
+    }
+    catch (PersistenceException e)
+    {
+      this.gamer = new Gamer();
+      this.loadMessage = "The saved data could not be loaded";
+    }
   }
 
   @Override public void saveData() throws PersistenceException
   {
     fileHandler.save(this.gamer);
+  }
+
+  @Override public String getLoadMessage()
+  {
+    return loadMessage;
   }
 
   @Override public Gamer getGamer()
