@@ -6,6 +6,8 @@ import java.util.Objects;
 
 public class Game
 {
+  public static final int MIN_RELEASE_YEAR = 1970;
+
   public static final String[] GENRES = {"Action", "Adventure", "RPG", "Shooter", "Strategy",
       "Simulation", "Sports", "Racing", "Puzzle", "Other"};
 
@@ -87,10 +89,7 @@ public class Game
 
   public void setReleaseYear(int releaseYear)
   {
-    int min_year = 1950;
-    int max_year = LocalDate.now().getYear() + 10;
-
-    if (releaseYear < min_year || releaseYear > max_year)
+    if (releaseYear < MIN_RELEASE_YEAR || releaseYear > LocalDate.now().getYear())
     {
       throw new IllegalArgumentException("Invalid input");
     }
