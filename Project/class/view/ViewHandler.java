@@ -18,6 +18,7 @@ public class ViewHandler
 
   private LibraryViewController libraryViewController;
   private ManageGameViewController manageGameViewController;
+  private OrganizeListsViewController organizeListsViewController;
 
   public ViewHandler(GameCollectionModel model)
   {
@@ -64,6 +65,19 @@ public class ViewHandler
             manageGameViewController.reset();
           }
           root = manageGameViewController.getRoot();
+          break;
+        case "organizeLists":
+          if (organizeListsViewController == null)
+          {
+            root = loadView("OrganizeLists.fxml");
+            organizeListsViewController = (OrganizeListsViewController) loadedController;
+            organizeListsViewController.init(this, model, viewState, root);
+          }
+          else
+          {
+            organizeListsViewController.reset();
+          }
+          root = organizeListsViewController.getRoot();
           break;
       }
     }
