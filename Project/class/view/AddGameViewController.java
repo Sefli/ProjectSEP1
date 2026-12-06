@@ -11,6 +11,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import model.Game;
 
 public class AddGameViewController {
 
@@ -24,9 +25,7 @@ public class AddGameViewController {
 
     @FXML
     public void initialize() {
-        genreBox.getItems().addAll(
-                "Action", "Adventure", "RPG", "Strategy", "Simulation", "Sports", "Puzzle", "Indie"
-        );
+        genreBox.getItems().addAll(Game.GENRES);
     }
 
     @FXML

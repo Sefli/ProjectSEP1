@@ -24,7 +24,7 @@ public class FileHandler
     this.fileName = fileName;
     this.parser = new XmlJsonParser();
 
-    parser.registerPolymorphicAdapter(GameStatus.class, List.of(GameStatus.class,
+    parser.registerPolymorphicAdapter(GameStatus.class, List.of(
         NotStartedStatus.class, InProgressStatus.class, CompletedStatus.class));
   }
 

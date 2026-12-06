@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class SharedGameList
 {
-  public ArrayList<SharedGame> sharedGames;
+  private ArrayList<SharedGame> sharedGames;
 
   public SharedGameList()
   {

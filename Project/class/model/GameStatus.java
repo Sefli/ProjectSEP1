@@ -2,7 +2,7 @@ package model;
 
 import java.util.Objects;
 
-public class GameStatus
+public abstract class GameStatus
 {
   private String name;
   private boolean completed;

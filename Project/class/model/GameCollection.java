@@ -2,8 +2,6 @@ package model;
 
 public class GameCollection
 {
-  private static final int RECENTLY_ADDED_COUNT = 10;
-
   private int nextId;
 
   private GameList allGames;
@@ -69,7 +67,8 @@ public class GameCollection
       throw new IllegalArgumentException("Invalid input");
     }
     if (Double.isNaN(playtimeHours) || Double.isInfinite(playtimeHours)
-        || playtimeHours < 0 || status == null)
+        || playtimeHours < 0 || status == null
+        || (notes != null && notes.trim().length() > Game.MAX_NOTES_LENGTH))
     {
       throw new IllegalArgumentException("Invalid input");
     }
@@ -80,17 +79,17 @@ public class GameCollection
 
   public GameList searchByTitle(String title)
   {
-    return listManager.getVisibleGames(allGames).searchByTitle(title);
+    return listManager.getVisibleGames(allGames).searchByTitle(title).sortByTitle();
   }
 
   public GameList searchByGenre(String genre)
   {
-    return listManager.getVisibleGames(allGames).searchByGenre(genre);
+    return listManager.getVisibleGames(allGames).searchByGenre(genre).sortByTitle();
   }
 
   public GameList getRecentlyAdded()
   {
-    return listManager.getVisibleGames(allGames).getRecentlyAdded(RECENTLY_ADDED_COUNT);
+    return listManager.getVisibleGames(allGames).getRecentlyAdded();
   }
 
   public GameList getAllGames()
@@ -115,17 +114,23 @@ public class GameCollection
     allFriends.removeFriend(friend);
   }
 
-  public void addSharedGame(Friend friend, Game game)
+  public void addSharedGame(Game game, String friendName)
   {
     if (game == null || !allGames.contains(game))
     {
       throw new IllegalArgumentException("Invalid input");
     }
-    if (friend == null || !allFriends.getAllFriends().contains(friend))
+    if (friendName == null || friendName.isBlank())
     {
       throw new IllegalArgumentException("Invalid input");
     }
-    friend.addShareGame(game);
+    Friend friend = allFriends.getFriendByName(friendName.trim());
+    if (friend == null)
+    {
+      friend = new Friend(friendName);
+      allFriends.addFriend(friend);
+    }
+    friend.addSharedGame(game);
   }
 
   public FriendList getAllFriends()
