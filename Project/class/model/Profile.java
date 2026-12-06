@@ -2,6 +2,10 @@ package model;
 
 public class Profile
 {
+  public static final int MAX_NICKNAME_LENGTH = 30;
+  public static final int MAX_DESCRIPTION_LENGTH = 300;
+  public static final int MAX_PROFILE_GAMES = 10;
+
   private String nickname;
   private String description;
 
@@ -26,7 +30,7 @@ public class Profile
 
   public void setNickname(String nickname)
   {
-    if (nickname == null || nickname.isEmpty())
+    if (nickname == null || nickname.isBlank() || nickname.trim().length() > MAX_NICKNAME_LENGTH)
     {
       throw new IllegalArgumentException("Invalid input");
     }
@@ -35,7 +39,12 @@ public class Profile
 
   public void setDescription(String description)
   {
-    this.description = description == null ? "" : description;
+    String text = description == null ? "" : description.trim();
+    if (text.length() > MAX_DESCRIPTION_LENGTH)
+    {
+      throw new IllegalArgumentException("Invalid input");
+    }
+    this.description = text;
   }
 
   public GameList getProfileGames()
@@ -45,6 +54,10 @@ public class Profile
 
   public void addProfileGame(Game game)
   {
+    if (profileGames.size() >= MAX_PROFILE_GAMES)
+    {
+      throw new IllegalArgumentException("A profile can show at most " + MAX_PROFILE_GAMES + " games");
+    }
     profileGames.addGame(game);
   }
 

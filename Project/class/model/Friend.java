@@ -2,6 +2,8 @@ package model;
 
 public class Friend
 {
+  public static final int MAX_NAME_LENGTH = 50;
+
   private String name;
 
   private SharedGameList allSharedGames;
@@ -19,7 +21,7 @@ public class Friend
 
   public void setName(String name)
   {
-    if (name == null || name.isBlank())
+    if (name == null || name.isBlank() || name.trim().length() > MAX_NAME_LENGTH)
     {
       throw new IllegalArgumentException("Invalid input");
     }

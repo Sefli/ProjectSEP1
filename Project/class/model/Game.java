@@ -7,6 +7,8 @@ import java.util.Objects;
 public class Game
 {
   public static final int MIN_RELEASE_YEAR = 1970;
+  public static final int MAX_TITLE_LENGTH = 100;
+  public static final int MAX_NOTES_LENGTH = 1000;
 
   public static final String[] GENRES = {"Action", "Adventure", "RPG", "Shooter", "Strategy",
       "Simulation", "Sports", "Racing", "Puzzle", "Other"};
@@ -53,7 +55,7 @@ public class Game
 
   public void setTitle (String title)
   {
-    if (title == null || title.isBlank())
+    if (title == null || title.isBlank() || title.trim().length() > MAX_TITLE_LENGTH)
     {
       throw new IllegalArgumentException("Invalid input");
     }
@@ -113,7 +115,12 @@ public class Game
 
   public void setNotes(String notes)
   {
-    this.notes = notes == null ? "" : notes.trim();
+    String text = notes == null ? "" : notes.trim();
+    if (text.length() > MAX_NOTES_LENGTH)
+    {
+      throw new IllegalArgumentException("Invalid input");
+    }
+    this.notes = text;
   }
 
   public double getPlaytimeHours()
