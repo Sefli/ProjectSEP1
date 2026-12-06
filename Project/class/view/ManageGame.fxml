@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Accordion?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="548.0" prefWidth="699.0" style="-fx-base: #1b2838;" userData="Game" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="view.ManageGameViewController">
+   <children>
+      <HBox prefHeight="34.0">
+         <children>
+            <Label fx:id="headerLabel" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #131C26;" text="Add a Game" HBox.hgrow="ALWAYS">
+               <font>
+                  <Font name="System Bold" size="16.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
+      <HBox spacing="14.0" VBox.vgrow="ALWAYS">
+         <children>
+            <VBox spacing="12.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <GridPane hgap="14.0" vgap="12.0">
+                     <columnConstraints>
+                        <ColumnConstraints minWidth="90.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                     </columnConstraints>
+                     <children>
+                        <Label text="Title" />
+                        <TextField fx:id="titleField" promptText="Game title" GridPane.columnIndex="1" />
+                        <Label text="Genre" GridPane.rowIndex="1" />
+                        <ComboBox fx:id="genreBox" maxWidth="1.7976931348623157E308" promptText="Choose a genre" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label text="Release year" GridPane.rowIndex="2" />
+                        <TextField fx:id="releaseYearField" promptText="For example 2017" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label text="Developer" GridPane.rowIndex="3" />
+                        <TextField fx:id="developerField" promptText="Optional" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                     </children>
+                  </GridPane>
+                  <HBox spacing="8.0">
+                     <children>
+                        <Button mnemonicParsing="false" onAction="#onSave" prefWidth="110.0" text="Save Game" />
+                        <Button mnemonicParsing="false" onAction="#onCancel" prefWidth="90.0" text="Cancel" />
+                     </children>
+                  </HBox>
+                  <Label fx:id="errorLabel" style="-fx-text-fill: #ff4d4d;" wrapText="true" />
+                  <Separator fx:id="detailsSeparator" />
+                  <Label fx:id="detailsLabel" wrapText="true" />
+                  <HBox fx:id="actionBox" spacing="8.0">
+                     <children>
+                        <ToggleButton fx:id="favoriteToggle" mnemonicParsing="false" onAction="#onToggleFavorite" prefWidth="110.0" text="Favorite" />
+                        <Button fx:id="hideButton" mnemonicParsing="false" onAction="#onHide" prefWidth="90.0" text="Hide" />
+                        <Button mnemonicParsing="false" onAction="#onRemove" prefWidth="120.0" text="Remove Game" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+            <Accordion minWidth="200.0" prefWidth="220.0">
+               <panes>
+                  <TitledPane animated="false" text="Title">
+                     <content>
+                        <Label text="Required, at most 100 characters." wrapText="true" />
+                     </content>
+                  </TitledPane>
+                  <TitledPane animated="false" text="Genre">
+                     <content>
+                        <Label text="Pick one of the ten genres." wrapText="true" />
+                     </content>
+                  </TitledPane>
+                  <TitledPane animated="false" text="Release Year">
+                     <content>
+                        <Label text="Four digits, from 1970 to the current year." wrapText="true" />
+                     </content>
+                  </TitledPane>
+               </panes>
+            </Accordion>
+         </children>
+         <padding>
+            <Insets bottom="14.0" left="18.0" right="18.0" top="14.0" />
+         </padding>
+      </HBox>
+   </children>
+</VBox>
