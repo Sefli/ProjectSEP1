@@ -1,6 +1,8 @@
 package view;
 
 import java.io.IOException;
+import java.util.ArrayList;
+
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -8,82 +10,175 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
+import model.Game;
+import model.GameCollectionModel;
+import model.Profile;
+import utils.PersistenceException;
 
 public class ProfileViewController {
+    private static final String SAVE_ERROR = "The profile could not be saved";
 
-    @FXML private TextField globalSearchField;
-    @FXML private TextField nicknameField;
-    @FXML private TextField picturePathField;
-    @FXML private TextArea descriptionArea;
-    @FXML private ListView<String> profileGamesList;
+    @FXML private Label nicknameLabel;
+    @FXML private Label descriptionLabel;
+    @FXML private Label featuredGamesHeading;
     @FXML private Label errorLabel;
+    @FXML private ListView<Game> featuredGamesList;
+    @FXML private ListView<Game> availableGamesList;
+    @FXML private TextField nicknameField;
+    @FXML private TextArea descriptionArea;
+    @FXML private javafx.scene.layout.VBox profileDisplay;
+    @FXML private javafx.scene.layout.VBox profileEditor;
+
+    private ViewHandler viewHandler;
+    private GameCollectionModel model;
+    private ViewState viewState;
+    private Region root;
 
     @FXML
     public void initialize() {
-
-        profileGamesList.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-
-
-        profileGamesList.getItems().addAll("Elden Ring", "Cyberpunk 2077", "Baldur's Gate 3");
+        featuredGamesList.setCellFactory(list -> new GameCell());
+        availableGamesList.setCellFactory(list -> new GameCell());
+        availableGamesList.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
     }
 
-    @FXML
-    private void onSave(ActionEvent event) {
-        String nickname = nicknameField.getText().trim();
-        String picturePath = picturePathField.getText().trim();
-        String description = descriptionArea.getText().trim();
-        ObservableList<String> featuredGames = profileGamesList.getSelectionModel().getSelectedItems();
+    public void init(ViewHandler viewHandler, GameCollectionModel model,
+        ViewState viewState, Region root)
+    {
+        this.viewHandler = viewHandler;
+        this.model = model;
+        this.viewState = viewState;
+        this.root = root;
+        reset();
+    }
 
-        if (nickname.isEmpty()) {
-            errorLabel.setText("Please enter a nickname.");
+    public void reset()
+    {
+        if (model == null)
+        {
             return;
         }
-
+        Profile profile = model.getProfile();
+        nicknameLabel.setText(profile.getNickname());
+        descriptionLabel.setText(profile.getDescription().isBlank()
+            ? "No description added yet." : profile.getDescription());
+        featuredGamesList.getItems().setAll(profile.getProfileGames().getAllGames());
+        featuredGamesHeading.setText("Featured games (" + featuredGamesList.getItems().size()
+            + "/" + Profile.MAX_PROFILE_GAMES + ")");
+        nicknameField.setText(profile.getNickname());
+        descriptionArea.setText(profile.getDescription());
+        availableGamesList.getItems().setAll(model.getAllGames().getAllGames());
         errorLabel.setText("");
-        System.out.println("Saved Profile: " + nickname + " | Featured games: " + featuredGames);
-        // TODO: Save nickname, picturePath, description, and featuredGames to your Profile model
-
-        switchScene(event, "/view/MainDashboard.fxml");
+        showEditor(false);
     }
+
+    public Region getRoot()
+    {
+        return root;
+    }
+
+    @FXML private void onStartEditing()
+    {
+        nicknameField.setText(model.getProfile().getNickname());
+        descriptionArea.setText(model.getProfile().getDescription());
+        availableGamesList.getSelectionModel().clearSelection();
+        for (int i = 0; i < availableGamesList.getItems().size(); i++)
+        {
+            if (model.getProfileGames().contains(availableGamesList.getItems().get(i)))
+            {
+                availableGamesList.getSelectionModel().select(i);
+            }
+        }
+        errorLabel.setText("");
+        showEditor(true);
+    }
+
 
     @FXML
-    private void onBack(ActionEvent event) {
-        switchScene(event, "/view/MainDashboard.fxml");
+    private void onSaveProfile() {
+        String nickname = nicknameField.getText().trim();
+        String description = descriptionArea.getText().trim();
+        ArrayList<Game> selectedGames = new ArrayList<>(
+            availableGamesList.getSelectionModel().getSelectedItems());
+        String validationError = model.validateProfile(nickname, description, selectedGames);
+        if (!validationError.isEmpty()) {
+            errorLabel.setText(validationError);
+            return;
+        }
+        try
+        {
+          model.updateProfile(nickname, description, selectedGames);
+          reset();
+        }
+        catch (IllegalArgumentException e)
+        {
+            errorLabel.setText(e.getMessage());
+        }
+        catch (PersistenceException e)
+        {
+            errorLabel.setText(SAVE_ERROR);
+        }
     }
 
-    @FXML
-    private void openCollection(ActionEvent event) {
-        switchScene(event, "/view/MainDashboard.fxml");
+    @FXML private void onCancelEditing()
+    {
+        reset();
     }
 
-    @FXML
-    private void openAddGame(ActionEvent event) {
-
-        switchScene(event, "/view/AddGameView.fxml");
+    @FXML private void onOpenLibrary()
+    {
+        viewHandler.openView("library");
     }
 
-    @FXML private void openRecentlyAdded(ActionEvent event) { System.out.println("Recently Added"); }
-    @FXML private void openSelectedDetails(ActionEvent event) { System.out.println("Details"); }
-    @FXML private void openProfile(ActionEvent event) { /* Already on Profile view */ }
-    @FXML private void onSortTitle(ActionEvent event) { System.out.println("Sort by Title"); }
-    @FXML private void onSortDateAdded(ActionEvent event) { System.out.println("Sort by Date Added"); }
-    @FXML private void onShowAllGames(ActionEvent event) { switchScene(event, "/view/MainDashboard.fxml"); }
-    @FXML private void onSearchGames(ActionEvent event) { System.out.println("Search: " + globalSearchField.getText()); }
+    @FXML private void onOpenRecentlyAdded()
+    {
+        viewHandler.openView("recentlyAdded");
+    }
 
-    private void switchScene(ActionEvent event, String fxmlPath) {
-        try {
-            Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.show();
-        } catch (IOException e) {
-            e.printStackTrace();
+    @FXML private void onOpenAddGame()
+    {
+        viewState.clear();
+        viewHandler.openView("manageGame");
+    }
+
+    @FXML private void onOpenLists()
+    {
+        viewHandler.openView("organizeLists");
+    }
+
+    @FXML private void onOpenActivity()
+    {
+        viewHandler.openView("trackActivity");
+    }
+
+    @FXML private void onOpenSharedGames()
+    {
+        viewHandler.openView("sharedGames");
+    }
+
+    private void showEditor(boolean editing)
+    {
+        profileDisplay.setVisible(!editing);
+        profileDisplay.setManaged(!editing);
+        profileEditor.setVisible(editing);
+        profileEditor.setManaged(editing);
+    }
+
+    private static class GameCell extends ListCell<Game>
+    {
+        @Override protected void updateItem(Game game, boolean empty)
+        {
+            super.updateItem(game, empty);
+            if (empty || game == null)
+            {
+                setText(null);
+            }
+            else
+            {
+                setText(game.getTitle() + "  ·  " + game.getGenre() + "  ·  " + game.getReleaseYear());
+            }
         }
     }
 }

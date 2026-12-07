@@ -98,10 +98,7 @@ public class LibraryViewController
 
   @FXML private void onRecentlyAdded()
   {
-    searchField.clear();
-    genreFilterBox.setValue(null);
-    errorLabel.setText("");
-    gameListViewModel.update(model.getRecentlyAdded());
+    viewHandler.openView("recentlyAdded");
   }
 
   @FXML private void onGameSelected(MouseEvent event)

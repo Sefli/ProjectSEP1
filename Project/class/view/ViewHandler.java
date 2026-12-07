@@ -21,6 +21,8 @@ public class ViewHandler
   private OrganizeListsViewController organizeListsViewController;
   private TrackActivityViewController trackActivityViewController;
   private SharedGamesViewController sharedGamesViewController;
+  private RecentlyAddedViewController recentlyAddedViewController;
+  private ProfileViewController profileViewController;
 
   public ViewHandler(GameCollectionModel model)
   {
@@ -106,6 +108,32 @@ public class ViewHandler
             sharedGamesViewController.reset();
           }
           root = sharedGamesViewController.getRoot();
+          break;
+        case "recentlyAdded":
+          if (recentlyAddedViewController == null)
+          {
+            root = loadView("RecentlyAdded.fxml");
+            recentlyAddedViewController = (RecentlyAddedViewController) loadedController;
+            recentlyAddedViewController.init(this, model, viewState, root);
+          }
+          else
+          {
+            recentlyAddedViewController.reset();
+          }
+          root = recentlyAddedViewController.getRoot();
+          break;
+        case "profile":
+          if (profileViewController == null)
+          {
+            root = loadView("Profile.fxml");
+            profileViewController = (ProfileViewController) loadedController;
+            profileViewController.init(this, model, viewState, root);
+          }
+          else
+          {
+            profileViewController.reset();
+          }
+          root = profileViewController.getRoot();
           break;
       }
     }
