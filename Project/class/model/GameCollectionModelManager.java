@@ -242,21 +242,6 @@ public class GameCollectionModelManager implements GameCollectionModel
     return collection().getListManager().getHidden();
   }
 
-  @Override public GameList getUnlistedGames()
-  {
-    GameList unlistedGames = new GameList();
-    for (Game game : collection().getAllGames().getAllGames())
-    {
-      if (!collection().getListManager().isFavorite(game)
-          && !collection().getListManager().isPlanned(game)
-          && !collection().getListManager().isHidden(game))
-      {
-        unlistedGames.addGame(game);
-      }
-    }
-    return unlistedGames.sortByTitle();
-  }
-
   @Override public int getTotalGames()
   {
     return collection().getAllGames().getTotalGames();

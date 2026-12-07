@@ -158,11 +158,6 @@ public class ViewHandler
     primaryStage.show();
   }
 
-  public void closeView()
-  {
-    primaryStage.close();
-  }
-
   private Region loadView(String fxmlFile) throws IOException
   {
     FXMLLoader loader = new FXMLLoader();

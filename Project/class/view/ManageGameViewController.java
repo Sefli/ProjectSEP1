@@ -165,6 +165,10 @@ public class ManageGameViewController
       }
       errorLabel.setText("");
     }
+    catch (IllegalArgumentException e)
+    {
+      errorLabel.setText(e.getMessage());
+    }
     catch (PersistenceException e)
     {
       errorLabel.setText(SAVE_ERROR);
@@ -183,6 +187,11 @@ public class ManageGameViewController
     try
     {
       model.addToHidden(game);
+    }
+    catch (IllegalArgumentException e)
+    {
+      errorLabel.setText(e.getMessage());
+      return;
     }
     catch (PersistenceException e)
     {

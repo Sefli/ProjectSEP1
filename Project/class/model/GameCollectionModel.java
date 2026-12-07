@@ -45,8 +45,6 @@ public interface GameCollectionModel
   PlannedList getPlanned();
   HiddenList getHidden();
 
-  GameList getUnlistedGames();
-
   int getTotalGames();
   int getFavoriteGamesCount();
   int getCompletedGamesCount();

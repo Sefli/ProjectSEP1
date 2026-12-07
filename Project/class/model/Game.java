@@ -162,16 +162,6 @@ public class Game
     return status.isCompleted();
   }
 
-  public Game copy()
-  {
-    Game copy = new Game(this.id, this.title, this.genre, this.releaseYear, this.developer);
-    copy.notes = this.notes;
-    copy.playtimeHours = this.playtimeHours;
-    copy.status = this.status;
-    copy.dateAdded = this.dateAdded.copy();
-    return copy;
-  }
-
   @Override public boolean equals(Object obj)
   {
     if (this == obj) return true;
