@@ -111,6 +111,10 @@ public class OrganizeListsViewController
       addTo(list, game);
       errorLabel.setText("");
     }
+    catch (IllegalArgumentException e)
+    {
+      errorLabel.setText(e.getMessage());
+    }
     catch (PersistenceException e)
     {
       errorLabel.setText(SAVE_ERROR);
@@ -133,9 +137,13 @@ public class OrganizeListsViewController
     }
     try
     {
-      addTo(target, game);
       removeFrom(listChoice.getValue(), game);
+      addTo(target, game);
       errorLabel.setText("");
+    }
+    catch (IllegalArgumentException e)
+    {
+      errorLabel.setText(e.getMessage());
     }
     catch (PersistenceException e)
     {

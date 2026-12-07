@@ -9,6 +9,7 @@ public class Game
   public static final int MIN_RELEASE_YEAR = 1970;
   public static final int MAX_TITLE_LENGTH = 100;
   public static final int MAX_NOTES_LENGTH = 1000;
+  public static final int MAX_DEVELOPER_LENGTH = 100;
 
   public static final String[] GENRES = {"Action", "Adventure", "RPG", "Shooter", "Strategy",
       "Simulation", "Sports", "Racing", "Puzzle", "Other"};
