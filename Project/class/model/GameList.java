@@ -43,22 +43,6 @@ public class GameList
     return games.get(index);
   }
 
-  public Game getGameByName(String title)
-  {
-    if (title == null || title.isBlank())
-    {
-      throw new IllegalArgumentException("Invalid input");
-    }
-    for (Game game : games)
-    {
-      if (game.getTitle().equalsIgnoreCase(title))
-      {
-        return game;
-      }
-    }
-    return null;
-  }
-
   public ArrayList<Game> getAllGames()
   {
     return new ArrayList<>(games);

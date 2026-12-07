@@ -31,14 +31,4 @@ public class GameListViewModel
       list.add(new GameViewModel(game));
     }
   }
-
-  public void add(Game game)
-  {
-    list.add(new GameViewModel(game));
-  }
-
-  public void remove(Game game)
-  {
-    list.removeIf(viewModel -> viewModel.getGame().equals(game));
-  }
 }
