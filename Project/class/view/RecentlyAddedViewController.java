@@ -45,7 +45,7 @@ public class RecentlyAddedViewController
   {
     gameListViewModel.update(model.getRecentlyAdded());
     int count = gameListViewModel.getList().size();
-    summaryLabel.setText(count + (count == 1 ? " game in your collection" : " games in your collection"));
+    summaryLabel.setText(count + (count == 1 ? " recently added game" : " recently added games"));
     emptyLabel.setVisible(count == 0);
     emptyLabel.setManaged(count == 0);
   }
