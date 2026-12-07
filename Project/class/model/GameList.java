@@ -78,9 +78,18 @@ public class GameList
   {
     GameList result = new GameList();
     String text_title = title == null ? "" : title.trim().toLowerCase();
+    if (text_title.isEmpty())
+    {
+      for (Game game : games)
+      {
+        result.addGame(game);
+      }
+      return result;
+    }
+
     for (Game game : games)
     {
-      if (text_title.isEmpty() || game.getTitle().equalsIgnoreCase(text_title))
+      if (game.getTitle().toLowerCase().contains(text_title))
       {
         result.addGame(game);
       }
