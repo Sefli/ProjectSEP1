@@ -1,5 +1,6 @@
 import model.Date;
 import model.GameStatus;
+import model.InProgressStatus;
 import model.NotStartedStatus;
 import org.junit.jupiter.api.Test;
 
@@ -147,4 +148,36 @@ public class ApplicationTest
       assertEquals("Not Started", status.toString());
     }
   }
+
+  static class InProgressStatusTest
+  {
+    @Test void inheritedConstructorWorksCorrectly()
+    {
+      InProgressStatus status = new InProgressStatus();
+      assertEquals("In Progress", status.getName());
+      assertFalse(status.isCompleted());
+    }
+
+    @Test void isAGameStatus()
+    {
+      assertInstanceOf(GameStatus.class, new InProgressStatus());
+    }
+
+    @Test void twoInstancesEqualityWorksCorrectly()
+    {
+      InProgressStatus status_first = new InProgressStatus();
+      InProgressStatus status_second = new InProgressStatus();
+
+      assertEquals(status_first, status_second);
+      assertEquals(status_first.hashCode(), status_second.hashCode());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      InProgressStatus status = new InProgressStatus();
+      assertEquals("In Progress", status.toString());
+    }
+  }
+
+
 }
