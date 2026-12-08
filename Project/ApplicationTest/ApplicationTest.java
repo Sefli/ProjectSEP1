@@ -72,4 +72,48 @@ public class ApplicationTest
       assertEquals("11/2/2000", date.toString());
     }
   }
+
+  static class GameStatusTest
+  {
+
+    @Test void constructorStoresGameStatusCorrectly()
+    {
+      GameStatus status = new GameStatus("Elden Ring", true) {};
+
+      assertEquals("Elden Ring", status.getName());
+      assertTrue(status.isCompleted());
+
+      GameStatus updated_status = new GameStatus("Elden Ring", false) {};
+      assertFalse(updated_status.isCompleted());
+    }
+
+    @Test void constructorThrowsExceptionWorksCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class, () -> new GameStatus(null, false) {});
+      assertThrows(IllegalArgumentException.class, () -> new GameStatus("       ", true) {});
+    }
+
+    @Test void equalsWorksCorrectly()
+    {
+      GameStatus status = new GameStatus("Elden Ring", false) {};
+      assertEquals(new GameStatus("Elden Ring", false) {}, status);
+      assertNotEquals(new GameStatus("Elden Ring", true) {}, status);
+      assertNotEquals(new GameStatus("Dying Light", true) {}, status);
+      assertNotEquals(null, status);
+    }
+
+    @Test void hashCodeWorksCorrectly()
+    {
+      GameStatus status = new GameStatus("Elden Ring", false) {};
+      assertEquals(new GameStatus("Elden Ring", false) {}.hashCode(), status.hashCode());
+      assertNotEquals(new GameStatus("Elden Ring", true) {}.hashCode(), status.hashCode());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      GameStatus status = new GameStatus("Elden Ring", false) {};
+      assertEquals("Elden Ring", status.toString());
+      assertNotEquals("Dying Light", status.toString());
+    }
+  }
 }
