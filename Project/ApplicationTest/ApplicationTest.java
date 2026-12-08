@@ -1,7 +1,4 @@
-import model.Date;
-import model.GameStatus;
-import model.InProgressStatus;
-import model.NotStartedStatus;
+import model.*;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -179,5 +176,33 @@ public class ApplicationTest
     }
   }
 
+  static class CompletedStatusTest
+  {
+    @Test void inheritedConstructorWorksCorrectly()
+    {
+      CompletedStatus status = new CompletedStatus();
+      assertEquals("Completed", status.getName());
+      assertTrue(status.isCompleted());
+    }
 
+    @Test void isAGameStatus()
+    {
+      assertInstanceOf(GameStatus.class, new CompletedStatus());
+    }
+
+    @Test void twoInstancesEqualityWorksCorrectly()
+    {
+      CompletedStatus status_first = new CompletedStatus();
+      CompletedStatus status_second = new CompletedStatus();
+
+      assertEquals(status_first, status_second);
+      assertEquals(status_first.hashCode(), status_second.hashCode());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      CompletedStatus status = new CompletedStatus();
+      assertEquals("Completed", status.toString());
+    }
+  }
 }
