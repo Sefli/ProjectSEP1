@@ -1,5 +1,6 @@
 import model.Date;
 import model.GameStatus;
+import model.NotStartedStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -114,6 +115,36 @@ public class ApplicationTest
       GameStatus status = new GameStatus("Elden Ring", false) {};
       assertEquals("Elden Ring", status.toString());
       assertNotEquals("Dying Light", status.toString());
+    }
+  }
+
+  static class NotStartedStatusTest
+  {
+    @Test void inheritedConstructorWorksCorrectly()
+    {
+      NotStartedStatus status = new NotStartedStatus();
+      assertEquals("Not Started", status.getName());
+      assertFalse(status.isCompleted());
+    }
+
+    @Test void isAGameStatus()
+    {
+      assertInstanceOf(GameStatus.class, new NotStartedStatus());
+    }
+
+    @Test void twoInstancesEqualityWorksCorrectly()
+    {
+      NotStartedStatus status_first = new NotStartedStatus();
+      NotStartedStatus status_second = new NotStartedStatus();
+
+      assertEquals(status_first, status_second);
+      assertEquals(status_first.hashCode(), status_second.hashCode());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      NotStartedStatus status = new NotStartedStatus();
+      assertEquals("Not Started", status.toString());
     }
   }
 }
