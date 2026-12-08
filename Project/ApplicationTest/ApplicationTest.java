@@ -1,4 +1,5 @@
 import model.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -204,5 +205,104 @@ public class ApplicationTest
       CompletedStatus status = new CompletedStatus();
       assertEquals("Completed", status.toString());
     }
+  }
+
+  static class GameTest
+  {
+    private Game game;
+    private static final double EPSILON = 0.0001;
+
+    @BeforeEach void setUp()
+    {
+      game = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void constructorSatesGameDetailsCorrectly()
+    {
+      assertEquals(1, game.getId());
+      assertEquals("God of War", game.getTitle());
+      assertEquals("Adventure", game.getGenre());
+      assertEquals(2022, game.getReleaseYear());
+      assertEquals("Santa Monica Studio", game.getDeveloper());
+      assertEquals("", game.getNotes());
+      assertEquals(0.0, game.getPlaytimeHours(), EPSILON);
+      assertEquals(new NotStartedStatus(), game.getStatus());
+      assertEquals(Date.today(), game.getDateAdded());
+      assertFalse(game.isCompleted());
+    }
+
+    @Test void constructorThrowsExceptionCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class, () -> new Game(-1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio"));
+      assertThrows(IllegalArgumentException.class, () -> new Game(2, "   ", "Action",
+          2010,  ""));
+      assertThrows(IllegalArgumentException.class, () -> new Game(2, null, "Action",
+          2010,  ""));
+      assertThrows(IllegalArgumentException.class, () -> new Game(2, "Elden Ring", null,
+          2022,  ""));
+      assertThrows(IllegalArgumentException.class, () -> new Game(1, "Doesn't exist", "Action",
+          1940,  ""));
+    }
+
+    @Test void constructorSetDeveloperCorrectly()
+    {
+      assertEquals("Santa Monica Studio", game.getDeveloper());
+
+      game.setDeveloper("");
+      assertEquals("", game.getDeveloper());
+
+      game.setDeveloper("    Santa Monica Studio");
+      assertEquals("Santa Monica Studio", game.getDeveloper());
+
+      game.setDeveloper(null);
+      assertEquals("", game.getDeveloper());
+    }
+
+    @Test void constructorSetTitleCorrectly()
+    {
+      game.setTitle("     God of War    ");
+      assertEquals("God of War", game.getTitle());
+
+      assertThrows(IllegalArgumentException.class, () -> game.setTitle(""));
+      assertThrows(IllegalArgumentException.class, () -> game.setTitle(null));
+      assertThrows(IllegalArgumentException.class, () -> game.setTitle("G".repeat(Game.MAX_TITLE_LENGTH + 1)));
+    }
+
+    @Test void constructorSetGenreCorrectly()
+    {
+      for (String genre : Game.GENRES)
+      {
+        game.setGenre(genre);
+        assertEquals(genre, game.getGenre());
+      }
+      game.setGenre("   rpg");
+      assertEquals("RPG", game.getGenre());
+
+      assertThrows(IllegalArgumentException.class, () -> game.setGenre(""));
+      assertThrows(IllegalArgumentException.class, () -> game.setGenre(null));
+      assertThrows(IllegalArgumentException.class, () -> game.setGenre("Horror"));
+    }
+
+    @Test void contructorSetReleaseYearCorrectly()
+    {
+      int this_year = LocalDate.now().getYear();
+
+      game.setReleaseYear(Game.MIN_RELEASE_YEAR);
+      assertEquals(Game.MIN_RELEASE_YEAR, game.getReleaseYear());
+
+      game.setReleaseYear(this_year);
+      assertEquals(this_year, game.getReleaseYear());
+
+      assertThrows(IllegalArgumentException.class, () -> game.setReleaseYear(Game.MIN_RELEASE_YEAR - 1));
+      assertThrows(IllegalArgumentException.class, () -> game.setReleaseYear(this_year + 1));
+    }
+
+
+
+
+
+
   }
 }
