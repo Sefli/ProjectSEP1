@@ -1,0 +1,75 @@
+import model.Date;
+import model.GameStatus;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ApplicationTest
+{
+  static class DateTest
+  {
+    @Test void constructorStoresDateCorrectly()
+    {
+      Date date = new Date(11, 2, 2000);
+      assertEquals(11, date.getDay());
+      assertEquals(2, date.getMonth());
+      assertEquals(2000, date.getYear());
+    }
+
+    @Test void constructorValidatesDateCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class, () -> new Date(32, 5, 2000));
+      assertThrows(IllegalArgumentException.class, () -> new Date(0, 10, 2020));
+      assertThrows(IllegalArgumentException.class, () -> new Date(-10, 7, 2030));
+      assertThrows(IllegalArgumentException.class, () -> new Date(-1, 0, 1));
+    }
+
+    @Test void validatesLeapYear()
+    {
+      assertTrue(Date.isValid(31,8,2000));
+      assertFalse(Date.isValid(29, 2, 2023));
+    }
+
+    @Test void todayWorksCorrectly()
+    {
+      LocalDate now = LocalDate.now();
+      Date today = Date.today();
+      assertEquals(now.getDayOfMonth(), today.getDay());
+      assertEquals(now.getMonthValue(), today.getMonth());
+      assertEquals(now.getYear(), today.getYear());
+    }
+
+    @Test void isBeforeWorksCorrectly()
+    {
+      assertTrue(new Date(11, 1, 2000).isBefore(Date.today()));
+      assertTrue(new Date(20,12,2024).isBefore(new Date(1,1,2025)));
+
+      assertFalse(new Date(1,1,2025).isBefore(new Date(1,1,2024)));
+      assertFalse(Date.today().isBefore(new Date(7,12,2026)));
+    }
+
+    @Test void copyWorksCorrectly()
+    {
+      Date date = new  Date(11, 2, 2000);
+      Date copy = date.copy();
+      assertEquals(date, copy);
+      assertNotSame(date, copy);
+    }
+
+    @Test void hashCodeWorksCorrectly()
+    {
+      Date date = new Date(11, 2, 2000);
+
+      assertEquals(date.hashCode(), new Date(11, 2, 2000).hashCode());
+      assertNotSame(date.hashCode(), new Date(11, 2, 2000).hashCode());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      Date date = new Date(11, 2, 2000);
+      assertEquals("11/2/2000", date.toString());
+    }
+  }
+}
