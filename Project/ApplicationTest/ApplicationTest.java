@@ -2,7 +2,9 @@ import model.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -285,7 +287,7 @@ public class ApplicationTest
       assertThrows(IllegalArgumentException.class, () -> game.setGenre("Horror"));
     }
 
-    @Test void contructorSetReleaseYearCorrectly()
+    @Test void constructorSetReleaseYearCorrectly()
     {
       int this_year = LocalDate.now().getYear();
 
@@ -299,10 +301,297 @@ public class ApplicationTest
       assertThrows(IllegalArgumentException.class, () -> game.setReleaseYear(this_year + 1));
     }
 
+    @Test void constructorSetNotesCorrectly()
+    {
+      game.setNotes("   ");
+      assertEquals("", game.getNotes());
 
+      game.setNotes(null);
+      assertEquals("", game.getNotes());
 
+      game.setNotes("    This game is awesome         ");
+      assertEquals("This game is awesome", game.getNotes());
 
+      assertThrows(IllegalArgumentException.class, () -> game.setNotes("a".repeat(Game.MAX_NOTES_LENGTH + 1)));
+    }
 
+    @Test void constructorSetPlaytimeHourCorrectly()
+    {
+      game.setPlaytimeHours(10.6);
+      assertEquals(10.6, game.getPlaytimeHours(), EPSILON);
 
+      game.setPlaytimeHours(0);
+      assertEquals(0.0, game.getPlaytimeHours(), EPSILON);
+
+      assertThrows(IllegalArgumentException.class, () -> game.setPlaytimeHours(-1));
+      assertThrows(IllegalArgumentException.class, () -> game.setPlaytimeHours(Double.NaN));
+      assertThrows(IllegalArgumentException.class, () -> game.setPlaytimeHours(Double.NEGATIVE_INFINITY));
+    }
+
+    @Test void statusChangesIsCorrectly()
+    {
+      game.setStatus(new CompletedStatus());
+      assertEquals("Completed", game.getStatus().toString());
+      assertTrue(game.isCompleted());
+
+      game.setStatus(new InProgressStatus());
+      assertEquals("In Progress", game.getStatus().toString());
+      assertFalse(game.isCompleted());
+
+      assertThrows(IllegalArgumentException.class, () -> game.setStatus(null));
+    }
+
+    @Test void dateAddedReturnsACopyCorrectly()
+    {
+      assertNotSame(game.getDateAdded(), game.getDateAdded());
+      assertEquals(game.getDateAdded(), game.getDateAdded());
+    }
+
+    @Test void gamesAreEqualWhenIdsAreEqual()
+    {
+      assertEquals(new Game(1, "Something", "Shooter", 2000, "Something"), game);
+      assertNotEquals(new Game(2, "Something", "Shooter", 2000, "Something"),
+          game);
+      assertNotEquals(null, game);
+    }
+
+    @Test void hashCodeWorksCorrectly()
+    {
+      assertEquals(game.hashCode(), new Game(1, "Something", "Shooter", 2000, "Something").hashCode());
+
+      int before = game.hashCode();
+      game.setTitle("Something");
+      game.setGenre("Shooter");
+      game.setReleaseYear(2000);
+      assertEquals(game.hashCode(), before);
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      String text = game.toString();
+      assertTrue(text.contains("God of War"));
+      assertTrue(text.contains("Adventure"));
+      assertTrue(text.contains("2022"));
+      assertTrue(text.contains("Santa Monica Studio"));
+    }
   }
+
+  static class GameListTest
+  {
+    private GameList gameList;
+    private Game GodOfWar;
+    private Game DyingLight;
+    private Game Doom;
+
+    @BeforeEach void setUp()
+    {
+      gameList = new GameList();
+      GodOfWar = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+      DyingLight = new Game(2, "Dying Light", "Other",
+          2015, "Techland");
+      Doom = new Game(3, "Doom", "Shooter",
+          1993, "id Software");
+    }
+
+    private void setDateAdded(Game game, Date date) throws Exception
+    {
+      Field field = Game.class.getDeclaredField("dateAdded");
+      field.setAccessible(true);
+      field.set(game, date);
+    }
+
+    @Test void newGameListIsEmpty()
+    {
+      assertEquals(0, gameList.size());
+      assertEquals(0, gameList.getTotalGames());
+    }
+
+    @Test void addGameWorksCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      assertEquals(1, gameList.size());
+      assertTrue(gameList.contains(GodOfWar));
+      assertSame(GodOfWar, gameList.getGame(0));
+    }
+
+    @Test void addGameThrowsExceptionsCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> gameList.addGame(null));
+      assertThrows(IllegalArgumentException.class, () -> gameList.addGame(GodOfWar));
+      assertEquals(1, gameList.size());
+    }
+
+    @Test void checkGameComparingWorksCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      Game otherId = new Game(5, "God of War", "Adventure",
+          2022, "Santa Monica Studio");
+      gameList.addGame(otherId);
+      assertEquals(2, gameList.size());
+    }
+
+    @Test void removeGameWorksCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      gameList.removeGame(DyingLight);
+      assertEquals(1, gameList.size());
+
+      gameList.removeGame(GodOfWar);
+      assertEquals(0, gameList.size());
+
+      assertThrows(IllegalArgumentException.class, () -> gameList.removeGame(null));
+    }
+
+    @Test void getGameChecksTheIndexCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      assertThrows(IllegalArgumentException.class, () -> gameList.getGame(-1));
+      assertThrows(IllegalArgumentException.class, () -> gameList.getGame(1));
+    }
+
+    @Test void getAllGamesReturnsACopyCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      ArrayList<Game> copy = gameList.getAllGames();
+      copy.clear();
+      assertEquals(1, gameList.size());
+    }
+
+    @Test void searchByTitleWorksCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+      GameList found = gameList.searchByTitle("Dying LIGHT");
+      assertEquals(1, found.size());
+      assertSame(DyingLight, found.getGame(0));
+
+      assertEquals(0, gameList.searchByTitle("Mario").size());
+    }
+
+    @Test void searchByGenreWorksCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+
+      GameList found = gameList.searchByGenre("adventure");
+
+      assertEquals(1, found.size());
+      assertSame(GodOfWar, found.getGame(0));
+      assertEquals(0, gameList.searchByGenre("Racing").size());
+    }
+
+    @Test void emptySearchTextReturnsAllGames()
+    {
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+      assertEquals(2, gameList.searchByTitle("").size());
+      assertEquals(2, gameList.searchByTitle(null).size());
+      assertEquals(2, gameList.searchByGenre("  ").size());
+      assertEquals(2, gameList.searchByGenre(null).size());
+    }
+
+    @Test void sortByTitleWorksCorrectly()
+    {
+      Game apple = new Game(4, "apple quest", "Action", 2000, "");
+      gameList.addGame(GodOfWar);
+      gameList.addGame(Doom);
+      gameList.addGame(apple);
+      gameList.addGame(DyingLight);
+
+      GameList sorted = gameList.sortByTitle();
+
+      assertEquals(4, sorted.size());
+      assertSame(apple, sorted.getGame(0));
+      assertSame(Doom, sorted.getGame(1));
+      assertSame(DyingLight, sorted.getGame(2));
+      assertSame(GodOfWar, sorted.getGame(3));
+
+      GameList empty = new GameList();
+      assertEquals(0, empty.sortByTitle().size());
+    }
+
+    @Test void sortByTitleDoesNotChangeTheOriginalList()
+    {
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+
+      gameList.sortByTitle();
+
+      assertSame(GodOfWar, gameList.getGame(0));
+      assertSame(DyingLight, gameList.getGame(1));
+    }
+
+    @Test void recentlyAddedWorksCorrectly() throws Exception
+    {
+      setDateAdded(GodOfWar, new Date(1, 1, 2020));
+      setDateAdded(DyingLight, new Date(1, 1, 2022));
+      setDateAdded(Doom, new Date(1, 1, 2021));
+
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+      gameList.addGame(Doom);
+
+      GameList recent = gameList.getRecentlyAdded();
+
+      assertEquals(3, recent.size());
+      assertSame(DyingLight, recent.getGame(0));
+      assertSame(Doom, recent.getGame(1));
+      assertSame(GodOfWar, recent.getGame(2));
+    }
+
+    @Test void gamesAddedAtTheSameDayWorksCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+      gameList.addGame(Doom);
+
+      GameList recent = gameList.getRecentlyAdded();
+
+      assertSame(Doom, recent.getGame(0));
+      assertSame(DyingLight, recent.getGame(1));
+      assertSame(GodOfWar, recent.getGame(2));
+    }
+
+    @Test void statisticsWorksCorrectly()
+    {
+      gameList.addGame(DyingLight);
+
+      assertEquals(0.0, gameList.getCompletionPercentage(), 0.0001);
+      assertEquals(0.0, gameList.getAveragePlaytime(), 0.0001);
+      assertEquals(0, gameList.getCompletedGamesCount());
+    }
+
+    @Test void statisticsCalculationWorksCorrectly()
+    {
+      DyingLight.setStatus(new CompletedStatus());
+      DyingLight.setPlaytimeHours(10);
+
+      Doom.setPlaytimeHours(2);
+
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+      gameList.addGame(Doom);
+
+      assertEquals(3, gameList.getTotalGames());
+      assertEquals(1, gameList.getCompletedGamesCount());
+      assertEquals(100.0 / 3, gameList.getCompletionPercentage(), 0.0001);
+      assertEquals((10.0 + 2.0) / 3, gameList.getAveragePlaytime(), 0.0001);
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      gameList.addGame(GodOfWar);
+      gameList.addGame(DyingLight);
+
+      String text = gameList.toString();
+
+      assertTrue(text.contains("God of War"));
+      assertTrue(text.contains("Dying Light"));
+    }
+  }
+
+
 }
