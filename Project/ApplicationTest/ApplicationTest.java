@@ -285,7 +285,7 @@ public class ApplicationTest
       assertThrows(IllegalArgumentException.class, () -> game.setGenre("Horror"));
     }
 
-    @Test void contructorSetReleaseYearCorrectly()
+    @Test void constructorSetReleaseYearCorrectly()
     {
       int this_year = LocalDate.now().getYear();
 
@@ -299,10 +299,80 @@ public class ApplicationTest
       assertThrows(IllegalArgumentException.class, () -> game.setReleaseYear(this_year + 1));
     }
 
+    @Test void constructorSetNotesCorrectly()
+    {
+      game.setNotes("   ");
+      assertEquals("", game.getNotes());
 
+      game.setNotes(null);
+      assertEquals("", game.getNotes());
 
+      game.setNotes("    This game is awesome         ");
+      assertEquals("This game is awesome", game.getNotes());
 
+      assertThrows(IllegalArgumentException.class, () -> game.setNotes("a".repeat(Game.MAX_NOTES_LENGTH + 1)));
+    }
 
+    @Test void constructorSetPlaytimeHourCorrectly()
+    {
+      game.setPlaytimeHours(10.6);
+      assertEquals(10.6, game.getPlaytimeHours(), EPSILON);
 
+      game.setPlaytimeHours(0);
+      assertEquals(0.0, game.getPlaytimeHours(), EPSILON);
+
+      assertThrows(IllegalArgumentException.class, () -> game.setPlaytimeHours(-1));
+      assertThrows(IllegalArgumentException.class, () -> game.setPlaytimeHours(Double.NaN));
+      assertThrows(IllegalArgumentException.class, () -> game.setPlaytimeHours(Double.NEGATIVE_INFINITY));
+    }
+
+    @Test void statusChangesIsCorrectly()
+    {
+      game.setStatus(new CompletedStatus());
+      assertEquals("Completed", game.getStatus().toString());
+      assertTrue(game.isCompleted());
+
+      game.setStatus(new InProgressStatus());
+      assertEquals("In Progress", game.getStatus().toString());
+      assertFalse(game.isCompleted());
+
+      assertThrows(IllegalArgumentException.class, () -> game.setStatus(null));
+    }
+
+    @Test void dateAddedReturnsACopyCorrectly()
+    {
+      assertNotSame(game.getDateAdded(), game.getDateAdded());
+      assertEquals(game.getDateAdded(), game.getDateAdded());
+    }
+
+    @Test void gamesAreEqualWhenIdsAreEqual()
+    {
+      assertEquals(new Game(1, "Something", "Shooter", 2000, "Something"), game);
+      assertNotEquals(new Game(2, "Something", "Shooter", 2000, "Something"),
+          game);
+      assertNotEquals(null, game);
+    }
+
+    @Test void hashCodeWorksCorrectly()
+    {
+      assertEquals(game.hashCode(), new Game(1, "Something", "Shooter", 2000, "Something").hashCode());
+
+      int before = game.hashCode();
+      game.setTitle("Something");
+      game.setGenre("Shooter");
+      game.setReleaseYear(2000);
+      assertEquals(game.hashCode(), before);
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      String text = game.toString();
+      assertTrue(text.contains("God of War"));
+      assertTrue(text.contains("Adventure"));
+      assertTrue(text.contains("2022"));
+      assertTrue(text.contains("Santa Monica Studio"));
+    }
   }
+
+
 }
