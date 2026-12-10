@@ -836,4 +836,76 @@ public class ApplicationTest
       assertEquals("Mikkel", mikkel.toString());
     }
   }
+
+  static class FriendListTest
+  {
+    private FriendList list;
+    private Friend mikkel;
+    private Friend hannah;
+
+    @BeforeEach void setUp()
+    {
+      list = new FriendList();
+      mikkel = new Friend("Mikkel");
+      hannah = new Friend("Hannah");
+    }
+
+    @Test void addFriendWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      assertEquals(1, list.size());
+      assertSame(mikkel, list.getFriend(0));
+
+      assertThrows(NullPointerException.class, () -> list.addFriend(null));
+      assertThrows(IllegalStateException.class, () -> list.addFriend(new Friend("MIKKEL")));
+
+      assertEquals(1, list.size());
+    }
+
+    @Test void removeFriendWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      list.removeFriend(hannah);
+      assertEquals(1, list.size());
+
+      list.removeFriend(mikkel);
+      assertEquals(0, list.size());
+
+      assertThrows(NullPointerException.class, () -> list.removeFriend(null));
+    }
+
+    @Test void getFriendWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getFriend(-1));
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getFriend(1));
+    }
+
+    @Test void getFriendByNameWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      assertSame(mikkel, list.getFriendByName("mIKKel"));
+      assertNull(list.getFriendByName("Hannah"));
+
+      assertThrows(NullPointerException.class, () -> list.getFriendByName(null));
+      assertThrows(NullPointerException.class, () -> list.getFriendByName(""));
+    }
+
+    @Test void getAllFriendsWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      ArrayList<Friend> copy = list.getAllFriends();
+      copy.clear();
+      assertEquals(1, list.size());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      list.addFriend(hannah);
+      assertTrue(list.toString().contains("Mikkel"));
+      assertTrue(list.toString().contains("Hannah"));
+    }
+  }
 }
