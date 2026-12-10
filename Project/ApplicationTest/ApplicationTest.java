@@ -687,4 +687,78 @@ public class ApplicationTest
       assertEquals("God of War", new SharedGame(game).toString());
     }
   }
+
+  static class SharedGameListTest
+  {
+    private SharedGameList list;
+    private SharedGame GodOfWar;
+    private SharedGame Doom;
+
+    @BeforeEach void setUp()
+    {
+      list = new SharedGameList();
+      GodOfWar = new SharedGame(new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio"));
+      Doom = new SharedGame(new Game(2, "Doom", "Shooter",
+          2016, "Id Software"));
+    }
+
+    @Test void addSharedGameWorksCorrectly()
+    {
+      assertEquals(0, list.size());
+
+      list.addSharedGame(GodOfWar);
+      assertEquals(1, list.size());
+      assertSame(GodOfWar, list.getSharedGame(0));
+    }
+
+    @Test void sameGameCannotBeSharedTwice()
+    {
+      list.addSharedGame(GodOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> list.addSharedGame(GodOfWar));
+
+      assertEquals(1, list.size());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(NullPointerException.class, () -> list.addSharedGame(null));
+      assertThrows(NullPointerException.class, () -> list.removeSharedGame(null));
+    }
+
+    @Test void removeSharedGameWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+      list.removeSharedGame(Doom);
+      assertEquals(1, list.size());
+
+      list.removeSharedGame(GodOfWar);
+      assertEquals(0, list.size());
+    }
+
+    @Test void getSharedGameWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getSharedGame(-1));
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getSharedGame(1));
+    }
+
+    @Test void getAllSharedGamesWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+      ArrayList<SharedGame> copy = list.getAllSharedGames();
+      copy.clear();
+      assertEquals(1, list.size());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+      list.addSharedGame(Doom);
+      assertTrue(list.toString().contains("God of War"));
+      assertTrue(list.toString().contains("Doom"));
+    }
+  }
 }
