@@ -653,4 +653,38 @@ public class ApplicationTest
       assertFalse(list.contains(game));
     }
   }
+
+  static class SharedGameTest
+  {
+    private Game game;
+
+    @BeforeEach void setUp()
+    {
+      game = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void isTheSameGameObject()
+    {
+      assertSame(game, new SharedGame(game).getGame());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(NullPointerException.class, () -> new SharedGame(null));
+    }
+
+    @Test void equalsWorksCorrectly()
+    {
+      SharedGame shared = new SharedGame(game);
+      assertNotEquals(new SharedGame(new Game(2, "Doom", "Shooter", 2016, "")),
+          shared);
+      assertNotEquals(null, shared);
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      assertEquals("God of War", new SharedGame(game).toString());
+    }
+  }
 }
