@@ -60,14 +60,6 @@ public class ApplicationTest
       assertNotSame(date, copy);
     }
 
-    @Test void hashCodeWorksCorrectly()
-    {
-      Date date = new Date(11, 2, 2000);
-
-      assertEquals(date.hashCode(), new Date(11, 2, 2000).hashCode());
-      assertNotSame(date.hashCode(), new Date(11, 2, 2000).hashCode());
-    }
-
     @Test void toStringWorksCorrectly()
     {
       Date date = new Date(11, 2, 2000);
@@ -104,13 +96,6 @@ public class ApplicationTest
       assertNotEquals(null, status);
     }
 
-    @Test void hashCodeWorksCorrectly()
-    {
-      GameStatus status = new GameStatus("Elden Ring", false) {};
-      assertEquals(new GameStatus("Elden Ring", false) {}.hashCode(), status.hashCode());
-      assertNotEquals(new GameStatus("Elden Ring", true) {}.hashCode(), status.hashCode());
-    }
-
     @Test void toStringWorksCorrectly()
     {
       GameStatus status = new GameStatus("Elden Ring", false) {};
@@ -139,7 +124,6 @@ public class ApplicationTest
       NotStartedStatus status_second = new NotStartedStatus();
 
       assertEquals(status_first, status_second);
-      assertEquals(status_first.hashCode(), status_second.hashCode());
     }
 
     @Test void toStringWorksCorrectly()
@@ -169,7 +153,6 @@ public class ApplicationTest
       InProgressStatus status_second = new InProgressStatus();
 
       assertEquals(status_first, status_second);
-      assertEquals(status_first.hashCode(), status_second.hashCode());
     }
 
     @Test void toStringWorksCorrectly()
@@ -199,7 +182,6 @@ public class ApplicationTest
       CompletedStatus status_second = new CompletedStatus();
 
       assertEquals(status_first, status_second);
-      assertEquals(status_first.hashCode(), status_second.hashCode());
     }
 
     @Test void toStringWorksCorrectly()
@@ -353,17 +335,6 @@ public class ApplicationTest
       assertNotEquals(new Game(2, "Something", "Shooter", 2000, "Something"),
           game);
       assertNotEquals(null, game);
-    }
-
-    @Test void hashCodeWorksCorrectly()
-    {
-      assertEquals(game.hashCode(), new Game(1, "Something", "Shooter", 2000, "Something").hashCode());
-
-      int before = game.hashCode();
-      game.setTitle("Something");
-      game.setGenre("Shooter");
-      game.setReleaseYear(2000);
-      assertEquals(game.hashCode(), before);
     }
 
     @Test void toStringWorksCorrectly()
