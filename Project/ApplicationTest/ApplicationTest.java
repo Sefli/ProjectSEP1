@@ -761,4 +761,79 @@ public class ApplicationTest
       assertTrue(list.toString().contains("Doom"));
     }
   }
+
+  static class FriendTest
+  {
+    private Friend mikkel;
+    private Game godOfWar;
+
+    @BeforeEach void setUp()
+    {
+      mikkel = new Friend("Mikkel");
+      godOfWar = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void constructorSetsCorrectly()
+    {
+      Friend friend = new Friend("  Hannah ");
+      assertEquals("Hannah", friend.getName());
+      assertEquals(0, friend.getSharedGames().size());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class, () -> new Friend(null));
+      assertThrows(IllegalArgumentException.class, () -> new Friend("  "));
+      assertThrows(IllegalArgumentException.class, () -> mikkel.setName(""));
+
+      assertEquals("Mikkel", mikkel.getName());
+
+      assertThrows(NullPointerException.class, () -> mikkel.addSharedGame(null));
+
+      assertThrows(IllegalArgumentException.class,
+          () -> new Friend("a".repeat(Friend.MAX_NAME_LENGTH + 1)));
+    }
+
+    @Test void limitsValidatesCorrectly()
+    {
+      assertEquals(Friend.MAX_NAME_LENGTH,
+          new Friend("a".repeat(Friend.MAX_NAME_LENGTH)).getName().length());
+      assertEquals(Friend.MAX_NAME_LENGTH,
+          new Friend("  " + "a".repeat(Friend.MAX_NAME_LENGTH) + "  ").getName().length());
+    }
+
+    @Test void setNameWorksCorrectly()
+    {
+      mikkel.setName(" Nicolai ");
+      assertEquals("Nicolai", mikkel.getName());
+    }
+
+    @Test void addSharedGameWorksCorrectly()
+    {
+      mikkel.addSharedGame(godOfWar);
+
+      assertEquals(1, mikkel.getSharedGames().size());
+      assertSame(godOfWar, mikkel.getSharedGames().getSharedGame(0).getGame());
+    }
+
+    @Test void sameGameCannotBeSharedTwice()
+    {
+      mikkel.addSharedGame(godOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> mikkel.addSharedGame(godOfWar));
+    }
+
+    @Test void equalsWorksCorrectly()
+    {
+      assertEquals(new Friend("MIKKEL"), mikkel);
+      assertNotEquals(new Friend("Daniel"), mikkel);
+      assertNotEquals(null, mikkel);
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      assertEquals("Mikkel", mikkel.toString());
+    }
+  }
 }
