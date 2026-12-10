@@ -26,11 +26,6 @@ public class SharedGame
     return this.game.equals(other.game);
   }
 
-  @Override public int hashCode()
-  {
-    return game.hashCode();
-  }
-
   @Override public String toString()
   {
     return game.getTitle();

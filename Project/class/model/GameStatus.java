@@ -2,7 +2,7 @@ package model;
 
 import java.util.Objects;
 
-public abstract class GameStatus
+public class GameStatus
 {
   private String name;
   private boolean completed;
@@ -33,11 +33,6 @@ public abstract class GameStatus
     if (!(obj instanceof GameStatus)) return false;
     GameStatus other = (GameStatus) obj;
     return name.equals(other.name) && completed == other.completed;
-  }
-
-  @Override public int hashCode()
-  {
-    return Objects.hash(name, completed);
   }
 
   @Override public String toString()
