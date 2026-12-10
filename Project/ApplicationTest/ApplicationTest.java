@@ -564,5 +564,33 @@ public class ApplicationTest
     }
   }
 
+  static class FavoriteListTest
+  {
+    private FavoriteList list;
+    private Game game;
 
+    @BeforeEach void setUp()
+    {
+      list = new FavoriteList();
+      game = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void constructorInheritsCorrectly()
+    {
+      assertInstanceOf(GameList.class, list);
+      assertEquals(0, list.size());
+    }
+
+    @Test void InheritsCorrectly()
+    {
+      list.addGame(game);
+      assertTrue(list.contains(game));
+
+      assertThrows(IllegalArgumentException.class, () -> list.addGame(game));
+
+      list.removeGame(game);
+      assertFalse(list.contains(game));
+    }
+  }
 }
