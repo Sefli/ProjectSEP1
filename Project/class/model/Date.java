@@ -67,11 +67,6 @@ public class Date
     return day == other.day && month == other.month && year == other.year;
   }
 
-  @Override public int hashCode()
-  {
-    return Objects.hash(day, month, year);
-  }
-
   @Override public String toString()
   {
     return String.format("%d/%d/%d", day, month, year);

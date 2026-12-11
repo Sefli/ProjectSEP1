@@ -170,11 +170,6 @@ public class Game
     return id == other.id;
   }
 
-  @Override public int hashCode()
-  {
-    return Objects.hash(id);
-  }
-
   @Override public String toString()
   {
     return title + ": (" + genre + ", developer - " + developer + " released "

@@ -60,14 +60,6 @@ public class ApplicationTest
       assertNotSame(date, copy);
     }
 
-    @Test void hashCodeWorksCorrectly()
-    {
-      Date date = new Date(11, 2, 2000);
-
-      assertEquals(date.hashCode(), new Date(11, 2, 2000).hashCode());
-      assertNotSame(date.hashCode(), new Date(11, 2, 2000).hashCode());
-    }
-
     @Test void toStringWorksCorrectly()
     {
       Date date = new Date(11, 2, 2000);
@@ -104,13 +96,6 @@ public class ApplicationTest
       assertNotEquals(null, status);
     }
 
-    @Test void hashCodeWorksCorrectly()
-    {
-      GameStatus status = new GameStatus("Elden Ring", false) {};
-      assertEquals(new GameStatus("Elden Ring", false) {}.hashCode(), status.hashCode());
-      assertNotEquals(new GameStatus("Elden Ring", true) {}.hashCode(), status.hashCode());
-    }
-
     @Test void toStringWorksCorrectly()
     {
       GameStatus status = new GameStatus("Elden Ring", false) {};
@@ -139,7 +124,6 @@ public class ApplicationTest
       NotStartedStatus status_second = new NotStartedStatus();
 
       assertEquals(status_first, status_second);
-      assertEquals(status_first.hashCode(), status_second.hashCode());
     }
 
     @Test void toStringWorksCorrectly()
@@ -169,7 +153,6 @@ public class ApplicationTest
       InProgressStatus status_second = new InProgressStatus();
 
       assertEquals(status_first, status_second);
-      assertEquals(status_first.hashCode(), status_second.hashCode());
     }
 
     @Test void toStringWorksCorrectly()
@@ -199,7 +182,6 @@ public class ApplicationTest
       CompletedStatus status_second = new CompletedStatus();
 
       assertEquals(status_first, status_second);
-      assertEquals(status_first.hashCode(), status_second.hashCode());
     }
 
     @Test void toStringWorksCorrectly()
@@ -353,17 +335,6 @@ public class ApplicationTest
       assertNotEquals(new Game(2, "Something", "Shooter", 2000, "Something"),
           game);
       assertNotEquals(null, game);
-    }
-
-    @Test void hashCodeWorksCorrectly()
-    {
-      assertEquals(game.hashCode(), new Game(1, "Something", "Shooter", 2000, "Something").hashCode());
-
-      int before = game.hashCode();
-      game.setTitle("Something");
-      game.setGenre("Shooter");
-      game.setReleaseYear(2000);
-      assertEquals(game.hashCode(), before);
     }
 
     @Test void toStringWorksCorrectly()
@@ -593,5 +564,447 @@ public class ApplicationTest
     }
   }
 
+  static class FavoriteListTest
+  {
+    private FavoriteList list;
+    private Game game;
 
+    @BeforeEach void setUp()
+    {
+      list = new FavoriteList();
+      game = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void constructorInheritsCorrectly()
+    {
+      assertInstanceOf(GameList.class, list);
+      assertEquals(0, list.size());
+    }
+
+    @Test void InheritsCorrectly()
+    {
+      list.addGame(game);
+      assertTrue(list.contains(game));
+
+      assertThrows(IllegalArgumentException.class, () -> list.addGame(game));
+
+      list.removeGame(game);
+      assertFalse(list.contains(game));
+    }
+  }
+
+  static class PlannedListTest
+  {
+    private PlannedList list;
+    private Game game;
+
+    @BeforeEach void setUp()
+    {
+      list = new PlannedList();
+      game = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void constructorInheritsCorrectly()
+    {
+      assertInstanceOf(GameList.class, list);
+      assertEquals(0, list.size());
+    }
+
+    @Test void InheritsCorrectly()
+    {
+      list.addGame(game);
+      assertTrue(list.contains(game));
+
+      assertThrows(IllegalArgumentException.class, () -> list.addGame(game));
+
+      list.removeGame(game);
+      assertFalse(list.contains(game));
+    }
+  }
+
+  static class HiddenLisTest
+  {
+    private HiddenList list;
+    private Game game;
+
+    @BeforeEach void setUp()
+    {
+      list = new HiddenList();
+      game = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void constructorInheritsCorrectly()
+    {
+      assertInstanceOf(GameList.class, list);
+      assertEquals(0, list.size());
+    }
+
+    @Test void InheritsCorrectly()
+    {
+      list.addGame(game);
+      assertTrue(list.contains(game));
+
+      assertThrows(IllegalArgumentException.class, () -> list.addGame(game));
+
+      list.removeGame(game);
+      assertFalse(list.contains(game));
+    }
+  }
+
+  static class SharedGameTest
+  {
+    private Game game;
+
+    @BeforeEach void setUp()
+    {
+      game = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void isTheSameGameObject()
+    {
+      assertSame(game, new SharedGame(game).getGame());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(NullPointerException.class, () -> new SharedGame(null));
+    }
+
+    @Test void equalsWorksCorrectly()
+    {
+      SharedGame shared = new SharedGame(game);
+      assertNotEquals(new SharedGame(new Game(2, "Doom", "Shooter", 2016, "")),
+          shared);
+      assertNotEquals(null, shared);
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      assertEquals("God of War", new SharedGame(game).toString());
+    }
+  }
+
+  static class SharedGameListTest
+  {
+    private SharedGameList list;
+    private SharedGame GodOfWar;
+    private SharedGame Doom;
+
+    @BeforeEach void setUp()
+    {
+      list = new SharedGameList();
+      GodOfWar = new SharedGame(new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio"));
+      Doom = new SharedGame(new Game(2, "Doom", "Shooter",
+          2016, "Id Software"));
+    }
+
+    @Test void addSharedGameWorksCorrectly()
+    {
+      assertEquals(0, list.size());
+
+      list.addSharedGame(GodOfWar);
+      assertEquals(1, list.size());
+      assertSame(GodOfWar, list.getSharedGame(0));
+    }
+
+    @Test void sameGameCannotBeSharedTwice()
+    {
+      list.addSharedGame(GodOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> list.addSharedGame(GodOfWar));
+
+      assertEquals(1, list.size());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(NullPointerException.class, () -> list.addSharedGame(null));
+      assertThrows(NullPointerException.class, () -> list.removeSharedGame(null));
+    }
+
+    @Test void removeSharedGameWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+      list.removeSharedGame(Doom);
+      assertEquals(1, list.size());
+
+      list.removeSharedGame(GodOfWar);
+      assertEquals(0, list.size());
+    }
+
+    @Test void getSharedGameWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getSharedGame(-1));
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getSharedGame(1));
+    }
+
+    @Test void getAllSharedGamesWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+      ArrayList<SharedGame> copy = list.getAllSharedGames();
+      copy.clear();
+      assertEquals(1, list.size());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      list.addSharedGame(GodOfWar);
+      list.addSharedGame(Doom);
+      assertTrue(list.toString().contains("God of War"));
+      assertTrue(list.toString().contains("Doom"));
+    }
+  }
+
+  static class FriendTest
+  {
+    private Friend mikkel;
+    private Game godOfWar;
+
+    @BeforeEach void setUp()
+    {
+      mikkel = new Friend("Mikkel");
+      godOfWar = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    @Test void constructorSetsCorrectly()
+    {
+      Friend friend = new Friend("  Hannah ");
+      assertEquals("Hannah", friend.getName());
+      assertEquals(0, friend.getSharedGames().size());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class, () -> new Friend(null));
+      assertThrows(IllegalArgumentException.class, () -> new Friend("  "));
+      assertThrows(IllegalArgumentException.class, () -> mikkel.setName(""));
+
+      assertEquals("Mikkel", mikkel.getName());
+
+      assertThrows(NullPointerException.class, () -> mikkel.addSharedGame(null));
+
+      assertThrows(IllegalArgumentException.class,
+          () -> new Friend("a".repeat(Friend.MAX_NAME_LENGTH + 1)));
+    }
+
+    @Test void limitsValidatesCorrectly()
+    {
+      assertEquals(Friend.MAX_NAME_LENGTH,
+          new Friend("a".repeat(Friend.MAX_NAME_LENGTH)).getName().length());
+      assertEquals(Friend.MAX_NAME_LENGTH,
+          new Friend("  " + "a".repeat(Friend.MAX_NAME_LENGTH) + "  ").getName().length());
+    }
+
+    @Test void setNameWorksCorrectly()
+    {
+      mikkel.setName(" Nicolai ");
+      assertEquals("Nicolai", mikkel.getName());
+    }
+
+    @Test void addSharedGameWorksCorrectly()
+    {
+      mikkel.addSharedGame(godOfWar);
+
+      assertEquals(1, mikkel.getSharedGames().size());
+      assertSame(godOfWar, mikkel.getSharedGames().getSharedGame(0).getGame());
+    }
+
+    @Test void sameGameCannotBeSharedTwice()
+    {
+      mikkel.addSharedGame(godOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> mikkel.addSharedGame(godOfWar));
+    }
+
+    @Test void equalsWorksCorrectly()
+    {
+      assertEquals(new Friend("MIKKEL"), mikkel);
+      assertNotEquals(new Friend("Daniel"), mikkel);
+      assertNotEquals(null, mikkel);
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      assertEquals("Mikkel", mikkel.toString());
+    }
+  }
+
+  static class FriendListTest
+  {
+    private FriendList list;
+    private Friend mikkel;
+    private Friend hannah;
+
+    @BeforeEach void setUp()
+    {
+      list = new FriendList();
+      mikkel = new Friend("Mikkel");
+      hannah = new Friend("Hannah");
+    }
+
+    @Test void addFriendWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      assertEquals(1, list.size());
+      assertSame(mikkel, list.getFriend(0));
+
+      assertThrows(NullPointerException.class, () -> list.addFriend(null));
+      assertThrows(IllegalStateException.class, () -> list.addFriend(new Friend("MIKKEL")));
+
+      assertEquals(1, list.size());
+    }
+
+    @Test void removeFriendWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      list.removeFriend(hannah);
+      assertEquals(1, list.size());
+
+      list.removeFriend(mikkel);
+      assertEquals(0, list.size());
+
+      assertThrows(NullPointerException.class, () -> list.removeFriend(null));
+    }
+
+    @Test void getFriendWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getFriend(-1));
+      assertThrows(IndexOutOfBoundsException.class, () -> list.getFriend(1));
+    }
+
+    @Test void getFriendByNameWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      assertSame(mikkel, list.getFriendByName("mIKKel"));
+      assertNull(list.getFriendByName("Hannah"));
+
+      assertThrows(NullPointerException.class, () -> list.getFriendByName(null));
+      assertThrows(NullPointerException.class, () -> list.getFriendByName(""));
+    }
+
+    @Test void getAllFriendsWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      ArrayList<Friend> copy = list.getAllFriends();
+      copy.clear();
+      assertEquals(1, list.size());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      list.addFriend(mikkel);
+      list.addFriend(hannah);
+      assertTrue(list.toString().contains("Mikkel"));
+      assertTrue(list.toString().contains("Hannah"));
+    }
+  }
+
+  static class ListManagerTest
+  {
+    private ListManager lists;
+    private Game godOfWar;
+    private Game doom;
+
+    @BeforeEach void setUp()
+    {
+      lists = new ListManager();
+      godOfWar = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+      doom = new Game(2, "Doom", "Shooter",
+          2016, "Id Software");
+    }
+
+    @Test void addToEachListWorksCorrectly()
+    {
+      lists.addToFavorites(godOfWar);
+      lists.addToPlanned(doom);
+      lists.addToHidden(new Game(3, "Dying Light", "Other",
+          2015, "Techland"));
+      assertTrue(lists.isFavorite(godOfWar));
+      assertTrue(lists.isPlanned(doom));
+      assertTrue(lists.isHidden(new Game(3, "Dying Light", "Other",
+          2015, "Techland")));
+
+      assertFalse(lists.isHidden(godOfWar));
+      assertFalse(lists.isFavorite(doom));
+      assertFalse(lists.isPlanned(new Game(3, "Dying Light", "Other",
+          2015, "Techland")));
+
+      assertEquals(1, lists.getHidden().size());
+      assertEquals(1, lists.getPlanned().size());
+      assertEquals(1, lists.getFavorites().size());
+    }
+
+    @Test void aGameCannotBeInSeveralListsAtTheSameTime()
+    {
+      lists.addToFavorites(godOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> lists.addToHidden(godOfWar));
+      assertThrows(IllegalArgumentException.class, () -> lists.addToPlanned(godOfWar));
+
+      assertTrue(lists.isFavorite(godOfWar));
+    }
+
+    @Test void aGameCannotBeAddedTwiceToTheSameList()
+    {
+      lists.addToFavorites(godOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> lists.addToFavorites(godOfWar));
+
+      assertEquals(1, lists.getFavorites().size());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(NullPointerException.class, () -> lists.addToFavorites(null));
+      assertThrows(NullPointerException.class, () -> lists.addToPlanned(null));
+      assertThrows(NullPointerException.class, () -> lists.addToHidden(null));
+    }
+
+    @Test void removeFromAListWorksCorrectly()
+    {
+      lists.addToFavorites(godOfWar);
+      assertTrue(lists.isFavorite(godOfWar));
+
+      lists.removeFromFavorites(godOfWar);
+      assertFalse(lists.isFavorite(godOfWar));
+
+      lists.removeFromPlanned(godOfWar);
+      lists.removeFromHidden(doom);
+      assertFalse(lists.isFavorite(godOfWar));
+    }
+
+    @Test void moveBackWorksCorrectly()
+    {
+      lists.addToFavorites(godOfWar);
+      lists.moveBackToGameCollection(godOfWar);
+      assertFalse(lists.isFavorite(godOfWar));
+    }
+
+    @Test void visibleGamesAreAllGamesExceptHiddenOnes()
+    {
+      GameList all = new GameList();
+      all.addGame(godOfWar);
+      all.addGame(doom);
+
+      lists.addToHidden(doom);
+      lists.addToFavorites(godOfWar);
+
+      GameList visible = lists.getVisibleGames(all);
+
+      assertEquals(1, visible.size());
+      assertTrue(visible.contains(godOfWar));
+      assertEquals(2, all.size());
+    }
+  }
 }
