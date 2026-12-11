@@ -908,4 +908,103 @@ public class ApplicationTest
       assertTrue(list.toString().contains("Hannah"));
     }
   }
+
+  static class ListManagerTest
+  {
+    private ListManager lists;
+    private Game godOfWar;
+    private Game doom;
+
+    @BeforeEach void setUp()
+    {
+      lists = new ListManager();
+      godOfWar = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+      doom = new Game(2, "Doom", "Shooter",
+          2016, "Id Software");
+    }
+
+    @Test void addToEachListWorksCorrectly()
+    {
+      lists.addToFavorites(godOfWar);
+      lists.addToPlanned(doom);
+      lists.addToHidden(new Game(3, "Dying Light", "Other",
+          2015, "Techland"));
+      assertTrue(lists.isFavorite(godOfWar));
+      assertTrue(lists.isPlanned(doom));
+      assertTrue(lists.isHidden(new Game(3, "Dying Light", "Other",
+          2015, "Techland")));
+
+      assertFalse(lists.isHidden(godOfWar));
+      assertFalse(lists.isFavorite(doom));
+      assertFalse(lists.isPlanned(new Game(3, "Dying Light", "Other",
+          2015, "Techland")));
+
+      assertEquals(1, lists.getHidden().size());
+      assertEquals(1, lists.getPlanned().size());
+      assertEquals(1, lists.getFavorites().size());
+    }
+
+    @Test void aGameCannotBeInSeveralListsAtTheSameTime()
+    {
+      lists.addToFavorites(godOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> lists.addToHidden(godOfWar));
+      assertThrows(IllegalArgumentException.class, () -> lists.addToPlanned(godOfWar));
+
+      assertTrue(lists.isFavorite(godOfWar));
+    }
+
+    @Test void aGameCannotBeAddedTwiceToTheSameList()
+    {
+      lists.addToFavorites(godOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> lists.addToFavorites(godOfWar));
+
+      assertEquals(1, lists.getFavorites().size());
+    }
+
+    @Test void throwsExceptionsCorrectly()
+    {
+      assertThrows(NullPointerException.class, () -> lists.addToFavorites(null));
+      assertThrows(NullPointerException.class, () -> lists.addToPlanned(null));
+      assertThrows(NullPointerException.class, () -> lists.addToHidden(null));
+    }
+
+    @Test void removeFromAListWorksCorrectly()
+    {
+      lists.addToFavorites(godOfWar);
+      assertTrue(lists.isFavorite(godOfWar));
+
+      lists.removeFromFavorites(godOfWar);
+      assertFalse(lists.isFavorite(godOfWar));
+
+      lists.removeFromPlanned(godOfWar);
+      lists.removeFromHidden(doom);
+      assertFalse(lists.isFavorite(godOfWar));
+    }
+
+    @Test void moveBackWorksCorrectly()
+    {
+      lists.addToFavorites(godOfWar);
+      lists.moveBackToGameCollection(godOfWar);
+      assertFalse(lists.isFavorite(godOfWar));
+    }
+
+    @Test void visibleGamesAreAllGamesExceptHiddenOnes()
+    {
+      GameList all = new GameList();
+      all.addGame(godOfWar);
+      all.addGame(doom);
+
+      lists.addToHidden(doom);
+      lists.addToFavorites(godOfWar);
+
+      GameList visible = lists.getVisibleGames(all);
+
+      assertEquals(1, visible.size());
+      assertTrue(visible.contains(godOfWar));
+      assertEquals(2, all.size());
+    }
+  }
 }
