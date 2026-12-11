@@ -34,6 +34,7 @@ public class ListManager
     {
       throw new NullPointerException("Invalid input");
     }
+    checkGameConflictInLists(game);
     favorites.addGame(game);
   }
 
@@ -43,6 +44,7 @@ public class ListManager
     {
       throw new NullPointerException("Invalid input");
     }
+    checkGameConflictInLists(game);
     planned.addGame(game);
   }
 
@@ -52,6 +54,7 @@ public class ListManager
     {
       throw new NullPointerException("Invalid input");
     }
+    checkGameConflictInLists(game);
     hidden.addGame(game);
   }
 
@@ -103,5 +106,13 @@ public class ListManager
       }
     }
     return visibleGames;
+  }
+
+  private void checkGameConflictInLists(Game game)
+  {
+    if (isFavorite(game) || isPlanned(game) || isHidden(game))
+    {
+      throw new IllegalArgumentException("The game cannot be in more than one list simultaneously");
+    }
   }
 }

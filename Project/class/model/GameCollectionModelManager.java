@@ -169,21 +169,18 @@ public class GameCollectionModelManager implements GameCollectionModel
 
   @Override public void addToFavorites(Game game) throws PersistenceException
   {
-    checkGameConflictInLists(game);
     collection().getListManager().addToFavorites(game);
     saveData();
   }
 
   @Override public void addToPlanned(Game game) throws PersistenceException
   {
-    checkGameConflictInLists(game);
     collection().getListManager().addToPlanned(game);
     saveData();
   }
 
   @Override public void addToHidden(Game game) throws PersistenceException
   {
-    checkGameConflictInLists(game);
     collection().getListManager().addToHidden(game);
     saveData();
   }
@@ -401,13 +398,5 @@ public class GameCollectionModelManager implements GameCollectionModel
       return -1;
     }
     return Integer.parseInt(releaseYear.trim());
-  }
-
-  private void checkGameConflictInLists(Game game)
-  {
-    if (isFavorite(game) || isPlanned(game) || isHidden(game))
-    {
-      throw new IllegalArgumentException("The game cannot be in more than one list simultaneously");
-    }
   }
 }
