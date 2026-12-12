@@ -1,10 +1,14 @@
 import model.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import utils.FileHandler;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -1402,6 +1406,608 @@ public class ApplicationTest
     {
       assertNotNull(collection.getListManager());
       assertSame(collection.getListManager(), collection.getListManager());
+    }
+  }
+
+  static class GameCollectionModelManagerTest
+  {
+    private Path folder;
+    private Path file;
+    private GameCollectionModelManager model;
+    private Game godOfWar;
+    private Game doom;
+    private Game dyingLight;
+
+    private static final double EPSILON = 0.0001;
+
+    @BeforeEach void setUp() throws Exception
+    {
+      folder = Files.createTempDirectory("game-collection-test");
+      file = folder.resolve("GameCollection.json");
+      model = newManager();
+      godOfWar = model.addGame("God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+      doom = model.addGame("Doom", "Shooter",
+          2016, "Id Software");
+      dyingLight = model.addGame("Dying Light", "Other",
+          2015, "Techland");
+    }
+
+    @AfterEach void tearDown() throws Exception
+    {
+      Files.deleteIfExists(file);
+      Files.deleteIfExists(folder);
+    }
+
+    private GameCollectionModelManager newManager() throws Exception
+    {
+      GameCollectionModelManager manager = new GameCollectionModelManager();
+      Field field = GameCollectionModelManager.class.getDeclaredField("fileHandler");
+      field.setAccessible(true);
+      field.set(manager, new FileHandler(file.toString()));
+      return manager;
+    }
+
+    private ArrayList<Game> games(Game... games)
+    {
+      ArrayList<Game> result = new ArrayList<>();
+      for (Game game : games)
+      {
+        result.add(game);
+      }
+      return result;
+    }
+
+    private Game findGame(GameCollectionModelManager manager, String title)
+    {
+      for (Game game : manager.getAllGames().getAllGames())
+      {
+        if (game.getTitle().equalsIgnoreCase(title))
+        {
+          return game;
+        }
+      }
+      return null;
+    }
+
+    // loading and saving
+
+    @Test void loadDataWithoutAFileWorksCorrectly() throws Exception
+    {
+      Files.deleteIfExists(file);
+      GameCollectionModelManager fresh = newManager();
+      fresh.loadData();
+
+      assertEquals(0, fresh.getAllGames().size());
+      assertEquals("", fresh.getLoadMessage());
+    }
+
+    @Test void everyChangeSavesDataCorrectly() throws Exception
+    {
+      Runnable[] changes = {
+          () -> model.addGame("Elden Ring", "RPG", 2022, "FromSoftware"),
+          () -> model.editGame(godOfWar, "God of War Ragnarok", "Adventure", 2022, "Santa Monica Studio"),
+          () -> model.updateGameStatus(godOfWar, 5, new InProgressStatus(), "note"),
+          () -> model.addToFavorites(godOfWar),
+          () -> model.removeFromFavorites(godOfWar),
+          () -> model.addToPlanned(godOfWar),
+          () -> model.removeFromPlanned(godOfWar),
+          () -> model.addToHidden(godOfWar),
+          () -> model.removeFromHidden(godOfWar),
+          () -> model.moveBackToGameCollection(godOfWar),
+          () -> model.addFriend("Mikkel"),
+          () -> model.addSharedGame(godOfWar, "Hannah"),
+          () -> model.removeFriend(model.getAllFriends().getFriendByName("Mikkel")),
+          () -> model.updateProfile("Sem", "smth", games(godOfWar)),
+          () -> model.removeGame(doom)
+      };
+
+      for (Runnable change : changes)
+      {
+        Files.deleteIfExists(file);
+        change.run();
+        assertTrue(Files.isRegularFile(file));
+      }
+    }
+
+    @Test void savedDataIsLoadedByNewManager() throws Exception
+    {
+      model.updateGameStatus(doom, 7.5, new CompletedStatus(), "classic");
+      model.addToFavorites(godOfWar);
+      model.addToPlanned(dyingLight);
+      model.addSharedGame(godOfWar, "Hannah");
+      model.updateProfile("Sem", "I love these games", games(godOfWar, doom));
+
+      GameCollectionModelManager loaded = newManager();
+      loaded.loadData();
+
+      assertEquals("", loaded.getLoadMessage());
+      assertEquals(3, loaded.getAllGames().size());
+
+      Game loadedGodOfWar = findGame(loaded, "God of War");
+      Game loadedDyingLight = findGame(loaded, "Dying Light");
+      Game loadedDoom = findGame(loaded, "Doom");
+
+      assertEquals(1, loadedGodOfWar.getId());
+      assertEquals(2, loadedDoom.getId());
+      assertEquals(3, loadedDyingLight.getId());
+
+      assertEquals("Adventure", loadedGodOfWar.getGenre());
+      assertEquals(2022, loadedGodOfWar.getReleaseYear());
+      assertEquals("Santa Monica Studio", loadedGodOfWar.getDeveloper());
+      assertEquals(godOfWar.getDateAdded(), loadedGodOfWar.getDateAdded());
+      assertEquals(7.5, loadedDoom.getPlaytimeHours(), EPSILON);
+      assertEquals("classic", loadedDoom.getNotes());
+      assertTrue(loadedDoom.isCompleted());
+
+      assertInstanceOf(CompletedStatus.class, loadedDoom.getStatus());
+      assertInstanceOf(NotStartedStatus.class, loadedGodOfWar.getStatus());
+
+      assertSame(loadedGodOfWar, loaded.getFavorites().getGame(0));
+      assertSame(loadedDyingLight, loaded.getPlanned().getGame(0));
+
+      assertEquals(0, loaded.getHidden().size());
+      assertEquals("Sem", loaded.getProfile().getNickname());
+      assertEquals("I love these games", loaded.getProfile().getDescription());
+      assertEquals(2, loaded.getProfileGames().size());
+
+      assertSame(loadedGodOfWar, loaded.getProfileGames().getGame(0));
+      assertSame(loadedDoom, loaded.getProfileGames().getGame(1));
+
+      Friend hannah = loaded.getAllFriends().getFriendByName("Hannah");
+      assertNotNull(hannah);
+      assertSame(loadedGodOfWar, hannah.getSharedGames().getSharedGame(0).getGame());
+
+      assertNotSame(godOfWar, loadedGodOfWar);
+      assertEquals(godOfWar, loadedGodOfWar);
+    }
+
+    @Test void hiddenGamesSaveAndLoadCorrectly() throws Exception
+    {
+      model.addToHidden(dyingLight);
+
+      GameCollectionModelManager loaded = newManager();
+      loaded.loadData();
+
+      Game loadedDyingLight = findGame(loaded, "Dying Light");
+      assertEquals(1, loaded.getHidden().size());
+      assertSame(loadedDyingLight, loaded.getHidden().getGame(0));
+      assertTrue(loaded.isHidden(loadedDyingLight));
+      assertEquals(2, loaded.getVisibleGames().size());
+    }
+
+    @Test void changingGameAfterLoadingChangesItEverywhere() throws Exception
+    {
+      model.addToFavorites(godOfWar);
+      GameCollectionModelManager loaded = newManager();
+      loaded.loadData();
+
+      Game loadedGodOfWar = findGame(loaded, "God of War");
+      loaded.updateGameStatus(loadedGodOfWar, 3, new InProgressStatus(), "changed");
+
+      assertEquals("changed", loaded.getFavorites().getGame(0).getNotes());
+      assertEquals(3.0, loaded.getFavorites().getGame(0).getPlaytimeHours(), EPSILON);
+    }
+
+    @Test void newIdsLoadAndRemoveIdsAreNotUsedAgainCorrectly() throws Exception
+    {
+      model.removeGame(doom);
+      GameCollectionModelManager loaded = newManager();
+      loaded.loadData();
+
+      assertEquals(4, loaded.addGame("Elden Ring", "RPG",
+          2022, "FromSoftware").getId());
+    }
+
+    @Test void damagedFileIsProcessedCorrectly() throws Exception
+    {
+      Files.writeString(file, "{ not json");
+      GameCollectionModelManager broken = newManager();
+      broken.loadData();
+
+      assertEquals(0, broken.getAllGames().size());
+      assertEquals("The saved data could not be loaded", broken.getLoadMessage());
+    }
+
+    @Test void theMessageWorksCorrectly() throws Exception
+    {
+      GameCollectionModelManager second = newManager();
+      Files.writeString(file, "{ not json");
+      second.loadData();
+      assertFalse(second.getLoadMessage().isEmpty());
+
+      model.addGame("Elden Ring", "RPG",
+          2022, "FromSoftware");
+      second.loadData();
+
+      assertEquals("", second.getLoadMessage());
+      assertEquals(4, second.getAllGames().size());
+    }
+
+    // validate game
+
+    @Test void validateGameValidatesCorrectly()
+    {
+      assertEquals("", model.validateGame("Elden Ring", "RPG",
+          "2022", "FromSoftware"));
+      assertEquals("", model.validateGame("Elden Ring", "rpg",
+          " 2022 ", null));
+      assertEquals("", model.validateGame("Elden Ring", "RPG",
+          String.valueOf(Game.MIN_RELEASE_YEAR), ""));
+      assertEquals("", model.validateGame("Elden Ring", "RPG",
+          String.valueOf(LocalDate.now().getYear()), ""));
+    }
+
+    @Test void validateGameChecksTitleCorrectly()
+    {
+      assertTrue(model.validateGame(null, "RPG",
+          "2022", "").contains("Title"));
+      assertTrue(model.validateGame("  ", "RPG",
+          "2022", "").contains("Title"));
+      assertTrue(model.validateGame("a".repeat(Game.MAX_TITLE_LENGTH + 1), "RPG",
+              "2022", "")
+          .contains("Title"));
+      assertEquals("", model.validateGame("a".repeat(Game.MAX_TITLE_LENGTH), "RPG",
+          "2022", ""));
+    }
+
+    @Test void validateGameChecksGenreCorrectly()
+    {
+      assertTrue(model.validateGame("Elden Ring", null,
+          "2022", "").contains("Genre"));
+      assertTrue(model.validateGame("Elden Ring", "Cooking",
+          "2022", "").contains("Genre"));
+    }
+
+    @Test void validateGameChecksReleaseYearCorrectly()
+    {
+      int nextYear = LocalDate.now().getYear() + 1;
+      assertTrue(model.validateGame("Elden Ring", "RPG",
+          null, "").contains("Release year"));
+      assertTrue(model.validateGame("Elden Ring", "RPG",
+          "abc", "").contains("Release year"));
+      assertTrue(model.validateGame("Elden Ring", "RPG",
+          "85", "").contains("Release year"));
+      assertTrue(model.validateGame("Elden Ring", "RPG",
+          "20220", "").contains("Release year"));
+      assertTrue(model.validateGame("Elden Ring", "RPG",
+          String.valueOf(Game.MIN_RELEASE_YEAR - 1), "").contains("Release year"));
+      assertTrue(model.validateGame("Elden Ring", "RPG",
+              String.valueOf(nextYear), "").contains("Release year"));
+    }
+
+    @Test void validateGameChecksDeveloperLengthCorrectly()
+    {
+      assertTrue(model.validateGame("Elden Ring", "RPG",
+          "2022", "d".repeat(Game.MAX_DEVELOPER_LENGTH + 1)).contains("Developer"));
+      assertEquals("", model.validateGame("Elden Ring", "RPG",
+          "2022", "d".repeat(Game.MAX_DEVELOPER_LENGTH)));
+    }
+
+    @Test void validateGameReportsCorrectly()
+    {
+      String message = model.validateGame(" ", "Cooking",
+          "abc", "d".repeat(Game.MAX_DEVELOPER_LENGTH + 1));
+      assertEquals(4, message.split("\n").length);
+    }
+
+    // validate activity, validate search text
+
+    @Test void validateActivityValidatesCorrectly()
+    {
+      assertEquals("", model.validateActivity("12,5", new CompletedStatus(), ""));
+      assertEquals("", model.validateActivity(" 3.5 ", new InProgressStatus(), null));
+      assertEquals("", model.validateActivity("0", new NotStartedStatus(), "note"));
+    }
+
+    @Test void validateActivityChecksPlaytimeCorrectly()
+    {
+      assertTrue(model.validateActivity("abc", new CompletedStatus(), "").contains("Playtime"));
+      assertTrue(model.validateActivity("-1", new CompletedStatus(), "").contains("Playtime"));
+      assertTrue(model.validateActivity("", new CompletedStatus(), "").contains("Playtime"));
+      assertTrue(model.validateActivity(null, new CompletedStatus(), "").contains("Playtime"));
+      assertTrue(model.validateActivity("NaN", new CompletedStatus(), "").contains("Playtime"));
+    }
+
+    @Test void validateActivityChecksStatusAndNotesCorrectly()
+    {
+      assertFalse(model.validateActivity("1", null, "").isEmpty());
+      assertTrue(model.validateActivity("1", new CompletedStatus(),
+          "n".repeat(Game.MAX_NOTES_LENGTH + 1)).contains("Notes"));
+      assertEquals("", model.validateActivity("1", new CompletedStatus(),
+          "n".repeat(Game.MAX_NOTES_LENGTH)));
+    }
+
+    @Test void validateSearchTextAcceptsCorrectly()
+    {
+      assertEquals("", model.validateSearchText("God"));
+      assertEquals("", model.validateSearchText("a".repeat(Game.MAX_TITLE_LENGTH)));
+
+      assertFalse(model.validateSearchText(null).isEmpty());
+      assertFalse(model.validateSearchText("").isEmpty());
+      assertFalse(model.validateSearchText("   ").isEmpty());
+      assertFalse(model.validateSearchText("a".repeat(Game.MAX_TITLE_LENGTH + 1)).isEmpty());
+    }
+
+    // validate shared game, validate profile
+
+    @Test void validateSharedGameAcceptsAGameFromCollectionAndNameCorrectly()
+    {
+      assertEquals("", model.validateSharedGame(godOfWar, "Hannah"));
+    }
+
+    @Test void validateSharedGameChecksGameCorrectly()
+    {
+      assertTrue(model.validateSharedGame(null, "Hannah").contains("Choose a game"));
+      assertTrue(model.validateSharedGame(new Game(9, "Other game", "Action",
+              2000, ""), "Hannah").contains("Choose a game"));
+    }
+
+    @Test void validateSharedGameChecksNameCorrectly()
+    {
+      assertTrue(model.validateSharedGame(godOfWar, null).contains("Friend name"));
+      assertTrue(model.validateSharedGame(godOfWar, "  ").contains("Friend name"));
+      assertTrue(model.validateSharedGame(godOfWar, "a".repeat(Friend.MAX_NAME_LENGTH + 1))
+          .contains("Friend name"));
+    }
+
+    @Test void validateSharedGameFindsGameCorrectly()
+    {
+      model.addSharedGame(godOfWar, "Hannah");
+
+      assertTrue(model.validateSharedGame(godOfWar, "hannah").contains("already shared"));
+      assertEquals("", model.validateSharedGame(godOfWar, "Mikkel"));
+      assertEquals("", model.validateSharedGame(doom, "Hannah"));
+    }
+
+    @Test void validateProfileValidatesCorrectly()
+    {
+      assertEquals("", model.validateProfile("Neo", "hi", games(godOfWar)));
+      assertEquals("", model.validateProfile("Neo", null, games()));
+      assertEquals("", model.validateProfile("Neo", "hi", null));
+    }
+
+    @Test void validateProfileChecksNicknameDescriptionAndNumberOfGamesCorrectly()
+    {
+      assertTrue(model.validateProfile(" ", "", games()).contains("Nickname"));
+      assertTrue(model.validateProfile(null, "", games()).contains("Nickname"));
+      assertTrue(model.validateProfile("n".repeat(Profile.MAX_NICKNAME_LENGTH + 1), "", games())
+          .contains("Nickname"));
+      assertTrue(model.validateProfile("Sem", "d".repeat(Profile.MAX_DESCRIPTION_LENGTH + 1),
+          games()).contains("Description"));
+
+      ArrayList<Game> tooMany = new ArrayList<>();
+      for (int i = 0; i <= Profile.MAX_PROFILE_GAMES; i++)
+      {
+        tooMany.add(godOfWar);
+      }
+      assertTrue(model.validateProfile("Sem", "smth", tooMany).contains("at most"));
+    }
+
+    // games
+
+    @Test void addEditAndRemoveGameWorkCorrectly() throws Exception
+    {
+      assertEquals(3, model.getAllGames().size());
+
+      model.editGame(godOfWar, "God of War Ragnarok", "Adventure", 2024, "Santa Monica Studio");
+      assertEquals("God of War Ragnarok", godOfWar.getTitle());
+      assertEquals("Santa Monica Studio", godOfWar.getDeveloper());
+
+      model.removeGame(godOfWar);
+
+      assertThrows(IllegalArgumentException.class, () -> model.removeGame(
+          godOfWar));
+      assertEquals(2, model.getAllGames().size());
+    }
+
+    @Test void addGameThrowsExceptionsCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class, () -> model.addGame("god of war", "Adventure",
+          2022, "Santa Monica Studio"));
+      assertThrows(IllegalArgumentException.class, () -> model.addGame("", "Adventure",
+          2022, "Santa Monica Studio"));
+    }
+
+    @Test void removeGameRemovesItFromProfile() throws Exception
+    {
+      model.updateProfile("Sem", "nothing", games(godOfWar, doom));
+
+      model.removeGame(godOfWar);
+      assertEquals(1, model.getProfileGames().size());
+      assertFalse(model.getProfileGames().contains(godOfWar));
+    }
+
+    @Test void removeGameRemovesItFromListsAndSharedGames() throws Exception
+    {
+      model.addToFavorites(godOfWar);
+      model.addSharedGame(godOfWar, "Hannah");
+
+      model.removeGame(godOfWar);
+      assertFalse(model.isFavorite(godOfWar));
+      assertEquals(0, model.getAllFriends().getFriendByName("Hannah").getSharedGames().size());
+    }
+
+    @Test void updateGameStatusChangesGameCorrectly() throws Exception
+    {
+      model.updateGameStatus(doom, 10, new CompletedStatus(), "done");
+      assertTrue(doom.isCompleted());
+      assertEquals(10.0, doom.getPlaytimeHours(), 0.0001);
+      assertEquals("done", doom.getNotes());
+
+      assertThrows(IllegalArgumentException.class,
+          () -> model.updateGameStatus(doom, -1, new CompletedStatus(), ""));
+    }
+
+    // showing, searching games
+
+    @Test void visibleGamesWorksCorrectly() throws Exception
+    {
+      model.addToHidden(dyingLight);
+      GameList visible = model.getVisibleGames();
+
+      assertEquals(2, visible.size());
+      assertSame(doom, visible.getGame(0));
+      assertSame(godOfWar, visible.getGame(1));
+      assertEquals(3, model.getAllGames().size());
+    }
+
+    @Test void searchWorksCorrectly() throws Exception
+    {
+      model.addToHidden(dyingLight);
+
+      assertEquals(0, model.searchByTitle("Dota").size());
+      assertEquals(0, model.searchByGenre("CS").size());
+      assertEquals(1, model.searchByTitle("God of War").size());
+      assertEquals(1, model.searchByGenre("Adventure").size());
+    }
+
+    @Test void recentlyAddedSkipsWorksCorrectly() throws Exception
+    {
+      GameList recent = model.getRecentlyAdded();
+      assertEquals(3, recent.size());
+      assertSame(dyingLight, recent.getGame(0));
+
+      model.addToHidden(dyingLight);
+      assertEquals(2, model.getRecentlyAdded().size());
+    }
+
+    // lists
+
+    @Test void listsMarkAndUnmarkGamesCorrectly() throws Exception
+    {
+      model.addToFavorites(godOfWar);
+      model.addToPlanned(doom);
+      model.addToHidden(dyingLight);
+
+      assertTrue(model.isFavorite(godOfWar));
+      assertTrue(model.isPlanned(doom));
+      assertTrue(model.isHidden(dyingLight));
+
+      assertEquals(1, model.getFavorites().size());
+      assertEquals(1, model.getPlanned().size());
+      assertEquals(1, model.getHidden().size());
+
+      model.removeFromFavorites(godOfWar);
+      model.removeFromPlanned(doom);
+      model.removeFromHidden(dyingLight);
+
+      assertFalse(model.isFavorite(godOfWar));
+      assertFalse(model.isPlanned(doom));
+      assertFalse(model.isHidden(dyingLight));
+    }
+
+    @Test void moveBackRemovesTheGameFromListCorrectly() throws Exception
+    {
+      model.addToFavorites(godOfWar);
+      model.addToPlanned(doom);
+      model.addToHidden(dyingLight);
+
+      model.moveBackToGameCollection(godOfWar);
+      model.moveBackToGameCollection(doom);
+      model.moveBackToGameCollection(dyingLight);
+
+      assertFalse(model.isFavorite(godOfWar));
+      assertFalse(model.isPlanned(doom));
+      assertFalse(model.isHidden(dyingLight));
+    }
+
+    // statistics
+
+    @Test void statisticsWorksCorrectly() throws Exception
+    {
+      model.updateGameStatus(doom, 9, new CompletedStatus(), "");
+      model.updateGameStatus(dyingLight, 3, new InProgressStatus(), "");
+
+      model.addToFavorites(godOfWar);
+      model.addToHidden(doom);
+
+      assertEquals(3, model.getTotalGames());
+      assertEquals(1, model.getFavoriteGamesCount());
+      assertEquals(1, model.getCompletedGamesCount());
+      assertEquals(100.0 / 3, model.getCompletionPercentage(), EPSILON);
+      assertEquals(4.0, model.getAveragePlaytime(), EPSILON);
+    }
+
+    // friends
+
+    @Test void friendsAddsAndRemovesCorrectly() throws Exception
+    {
+      Friend hannah = model.addFriend("Hannah");
+      assertEquals(1, model.getAllFriends().size());
+
+      assertThrows(IllegalStateException.class, () -> model.addFriend("HANNAH"));
+
+      model.removeFriend(hannah);
+      assertEquals(0, model.getAllFriends().size());
+    }
+
+    @Test void addSharedGameCreatesFriendAndSharesGameCorrectly() throws Exception
+    {
+      model.addSharedGame(godOfWar, "Hannah");
+      model.addSharedGame(doom, "HANNAH");
+
+      assertEquals(1, model.getAllFriends().size());
+      assertEquals(2, model.getAllFriends().getFriendByName("Hannah").getSharedGames().size());
+
+      assertThrows(IllegalArgumentException.class, () -> model.addSharedGame(
+          godOfWar, "Hannah"));
+      assertThrows(IllegalArgumentException.class, () -> model.addSharedGame(
+          godOfWar, " "));
+    }
+
+    // profile
+
+    @Test void updateProfileWorksCorrectly() throws Exception
+    {
+      model.updateProfile("Sem", "I love these games", games(godOfWar, doom));
+
+      assertEquals("Sem", model.getProfile().getNickname());
+      assertEquals("I love these games", model.getProfile().getDescription());
+      assertEquals(2, model.getProfileGames().size());
+
+      assertSame(model.getGamer().getProfile().getProfileGames(), model.getProfileGames());
+
+      model.updateProfile("Sem", "", games(godOfWar));
+      assertEquals(1, model.getProfileGames().size());
+      assertFalse(model.getProfileGames().contains(doom));
+      assertTrue(model.getProfileGames().contains(godOfWar));
+    }
+
+    @Test void updateProfileShowsRightNumberOfGames() throws Exception
+    {
+      ArrayList<Game> many = new ArrayList<>();
+      for (int i = 0; i < Profile.MAX_PROFILE_GAMES; i++)
+      {
+        many.add(model.addGame("Game " + i, "Other", 2000, ""));
+      }
+
+      model.updateProfile("Sem", "", many);
+      assertEquals(Profile.MAX_PROFILE_GAMES, model.getProfileGames().size());
+    }
+
+    @Test void updateProfileThrowsExceptionsCorrectly() throws Exception
+    {
+      model.updateProfile("Sem", "smth", games(godOfWar));
+
+      assertThrows(IllegalArgumentException.class, () -> model.updateProfile(" ", "x", games(
+          godOfWar)));
+      assertThrows(IllegalArgumentException.class, () -> model.updateProfile("Smth", "x", null));
+      assertThrows(IllegalArgumentException.class,
+          () -> model.updateProfile("Smth", "d".repeat(Profile.MAX_DESCRIPTION_LENGTH + 1), games()));
+      assertThrows(IllegalArgumentException.class,
+          () -> model.updateProfile("Smth", "x", games(new Game(9, "Smth", "Other",
+              2000, ""))));
+      assertThrows(IllegalArgumentException.class,
+          () -> model.updateProfile("Smth", "x", games(godOfWar, godOfWar)));
+
+      ArrayList<Game> tooMany = new ArrayList<>();
+      for (int i = 0; i <= Profile.MAX_PROFILE_GAMES; i++)
+      {
+        tooMany.add(model.addGame("Game " + i, "Other", 2000, ""));
+      }
+
+      assertThrows(IllegalArgumentException.class, () -> model.updateProfile("Smth", "x", tooMany));
     }
   }
 }
