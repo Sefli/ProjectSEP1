@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The full game collection with title, genre, release year, developer and status.">
+  <title>Collection - Game Collection</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav class="nav-bar" aria-label="Main navigation">
+      <a class="logo" href="index.html">Game Collection</a>
+      <button class="menu-button" id="menu-button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">&#9776;</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="games.html">Games</a></li>
+        <li><a href="collection.html" aria-current="page">Collection</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <h1>Our game collection</h1>
+    <p>The complete collection as a table, with title, genre, release year, developer and status for every game.</p>
+    <div id="message" role="status"></div>
+    <table>
+      <thead>
+        <tr><th scope="col">Title</th><th scope="col">Genre</th><th scope="col">Release year</th><th scope="col">Developer</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody id="collection-body"></tbody>
+    </table>
+  </main>
+  <footer>
+    <p>Group 7 &middot; SEP1 &middot; VIA University College</p>
+  </footer>
+  <script src="js/nav.js"></script>
+  <script src="js/collection.js"></script>
+</body>
+</html>
