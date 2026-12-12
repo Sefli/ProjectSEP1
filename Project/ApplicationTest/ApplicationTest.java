@@ -1121,4 +1121,287 @@ public class ApplicationTest
       assertEquals(0, second.getGameCollection().getAllGames().size());
     }
   }
+
+  static class GameCollectionTest
+  {
+    private GameCollection collection;
+    private Game godOfWar;
+    private Game doom;
+
+    private static final double EPSILON = 0.0001;
+
+    @BeforeEach void setUp()
+    {
+      collection = new GameCollection();
+      godOfWar = collection.addGame("God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+      doom = collection.addGame("Doom", "Shooter",
+          2016, "Id Software");
+    }
+
+    // add game
+
+    @Test void addGameWorksCorrectly()
+    {
+      assertEquals("God of War", godOfWar.getTitle());
+      assertEquals(2022, godOfWar.getReleaseYear());
+      assertEquals("Santa Monica Studio", godOfWar.getDeveloper());
+      assertEquals(2, collection.getAllGames().size());
+
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.addGame("god of war", "adventure",
+              2022,  "SANTA Monica StudIO"));
+
+      assertEquals(1, godOfWar.getId());
+      assertEquals(2, doom.getId());
+      assertEquals(3, collection.addGame("Dying Light", "Other",
+          2015, "Techland").getId());
+    }
+
+    @Test void idLogicWorksCorrectly()
+    {
+      Game dyingLight = collection.addGame("Dying Light", "Other",
+          2015, "Techland");
+      collection.removeGame(dyingLight);
+
+      Game mario = collection.addGame("Mario", "Action",
+          1985, "");
+      assertEquals(4, mario.getId());
+
+      collection.removeGame(godOfWar);
+      assertEquals(5, collection.addGame("Smth", "Other",
+          2022, "").getId());
+    }
+
+    @Test void throwsExceptionCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class, () -> collection.addGame("", "Other",
+          2000, ""));
+      assertThrows(IllegalArgumentException.class, () -> collection.addGame("Smth", "Other",
+          1800, ""));
+      assertThrows(IllegalArgumentException.class, () -> collection.addGame("God of War", "Adventure",
+          2022,  "Santa Monica Studio"));
+
+      assertEquals(3, collection.addGame("Mario", "Action",
+          1985, "").getId());
+    }
+
+    @Test void theSameTitleWithAnotherYearGenreOrDeveloperIsAnotherGame()
+    {
+      Game test1 = collection.addGame("Test", "Adventure",
+          2023, "SI");
+      Game test2 = collection.addGame("Test", "RPG",
+          2017, "Smth");
+      Game test3 = collection.addGame("Test", "Adventure",
+          2011, "");
+
+      assertEquals(5, collection.getAllGames().size());
+
+      assertNotEquals(test1.getId(), test2.getId());
+      assertNotEquals(test1.getId(), test3.getId());
+    }
+
+    // edit game
+
+    @Test void editGameWorksCorrectly()
+    {
+      collection.editGame(godOfWar, "God of War Ragnarok", "Adventure",
+          2024, "Santa Monica Studio");
+
+      assertEquals("God of War Ragnarok", godOfWar.getTitle());
+      assertEquals("Adventure", godOfWar.getGenre());
+      assertEquals(2024, godOfWar.getReleaseYear());
+      assertEquals("Santa Monica Studio", godOfWar.getDeveloper());
+      assertEquals(1, godOfWar.getId());
+
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.editGame(godOfWar, "Doom", "Shooter",
+              2016, "Id Software"));
+
+      collection.editGame(godOfWar, "God of War Ragnarok", "Adventure",
+          2024, "Santa Monica Studio");
+      assertEquals("God of War Ragnarok", godOfWar.getTitle());
+    }
+
+    @Test void editGameThrowsExceptionCorrectly()
+    {
+      Game other = new Game(9, "Other", "Action", 2000, "");
+
+      assertThrows(IllegalArgumentException.class, () -> collection.editGame(other, "A", "Action",
+          2000, ""));
+      assertThrows(IllegalArgumentException.class, () -> collection.editGame(null, "A", "Action",
+
+          2000, ""));
+      assertThrows(IllegalArgumentException.class, () -> collection.editGame(godOfWar, " ", "Action",
+          2000, ""));
+      assertThrows(IllegalArgumentException.class, () -> collection.editGame(godOfWar, "A", "Cooking",
+          2000, ""));
+      assertThrows(IllegalArgumentException.class, () -> collection.editGame(godOfWar, "A", "Action",
+          1800, ""));
+    }
+
+    // remove game
+
+    @Test void removeGameWorksCorrectly()
+    {
+      Friend hannah = collection.addFriend("Hannah");
+      hannah.addSharedGame(godOfWar);
+      collection.getListManager().addToFavorites(godOfWar);
+      collection.removeGame(godOfWar);
+
+      assertFalse(collection.getAllGames().contains(godOfWar));
+      assertFalse(collection.getListManager().isFavorite(godOfWar));
+
+      assertEquals(0, hannah.getSharedGames().size());
+      assertEquals(1, collection.getAllGames().size());
+
+      assertThrows(IllegalArgumentException.class, () -> collection.removeGame(null));
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.removeGame(new Game(9, "Smth", "Other",
+              2000, "")));
+    }
+
+    // game status
+
+    @Test void updateGameStatusWorksCorrectly()
+    {
+      collection.updateGameStatus(godOfWar, 12.5, new CompletedStatus(), "great");
+
+      assertEquals(12.5, godOfWar.getPlaytimeHours(), EPSILON);
+      assertTrue(godOfWar.isCompleted());
+      assertEquals("great", godOfWar.getNotes());
+
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.updateGameStatus(godOfWar, -1, new CompletedStatus(), "x"));
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.updateGameStatus(godOfWar, Double.NaN, new CompletedStatus(), "x"));
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.updateGameStatus(godOfWar, 1, null, "x"));
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.updateGameStatus(null, 1, new CompletedStatus(), "x"));
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.updateGameStatus(new Game(9, "Smth", "Other",
+              2000, ""), 1, new CompletedStatus(), "x"));
+    }
+
+    @Test void updateGameStatusRejectsTooLongNotes()
+    {
+      String tooLong = "n".repeat(Game.MAX_NOTES_LENGTH + 1);
+
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.updateGameStatus(godOfWar, 5, new CompletedStatus(), tooLong));
+
+      assertEquals(0.0, godOfWar.getPlaytimeHours(), EPSILON);
+      assertFalse(godOfWar.isCompleted());
+    }
+
+    // search and recently added
+
+    @Test void searchByTitleWorksCorrectly()
+    {
+      collection.getListManager().addToHidden(doom);
+      assertEquals(1, collection.searchByTitle("God of War").size());
+      assertEquals(0, collection.searchByTitle("Doom").size());
+
+      GameList found = collection.searchByTitle("");
+      assertEquals(1, found.size());
+      assertSame(godOfWar, found.getGame(0));
+    }
+
+    @Test void searchByGenreWorksCorrectly()
+    {
+      Game another = collection.addGame("Smth", "Adventure", 2000,
+          "");
+      assertEquals(0, collection.searchByGenre("Dota").size());
+
+      GameList found = collection.searchByGenre("Adventure");
+      assertEquals(2, found.size());
+      assertSame(godOfWar, found.getGame(0));
+      assertSame(another, found.getGame(1));
+
+      collection.getListManager().addToHidden(another);
+      assertEquals(1, collection.searchByGenre("Adventure").size());
+    }
+
+    @Test void recentlyAddedWorksCorrectly()
+    {
+      GameList recent = collection.getRecentlyAdded();
+      assertEquals(2, recent.size());
+      assertSame(doom, recent.getGame(0));
+
+      collection.getListManager().addToHidden(doom);
+      GameList withoutHidden = collection.getRecentlyAdded();
+      assertEquals(1, withoutHidden.size());
+      assertSame(godOfWar, withoutHidden.getGame(0));
+    }
+
+    @Test void getAllGamesIncludesHiddenGames()
+    {
+      collection.getListManager().addToHidden(doom);
+      assertEquals(2, collection.getAllGames().size());
+    }
+
+    // friends and shared games
+
+    @Test void addFriendWorksCorrectly()
+    {
+      Friend hannah = collection.addFriend("Hannah");
+      assertSame(hannah, collection.getAllFriends().getFriendByName("Hannah"));
+
+      assertThrows(IllegalStateException.class, () -> collection.addFriend("Hannah"));
+      assertThrows(IllegalArgumentException.class, () -> collection.addFriend(" "));
+    }
+
+    @Test void removeFriendWorksCorrectly()
+    {
+      Friend hannah = collection.addFriend("Hannah");
+      collection.removeFriend(hannah);
+      assertEquals(0, collection.getAllFriends().size());
+    }
+
+    @Test void addSharedGameCreatesTheFriendWhenTheNameIsNew()
+    {
+      collection.addSharedGame(godOfWar, "  Hannah ");
+      assertEquals(1, collection.getAllFriends().size());
+
+      Friend hannah = collection.getAllFriends().getFriendByName("Hannah");
+      assertEquals(1, hannah.getSharedGames().size());
+      assertSame(godOfWar, hannah.getSharedGames().getSharedGame(0).getGame());
+    }
+
+    @Test void addSharedGameUsesTheExistingFriend()
+    {
+      Friend hannah = collection.addFriend("Hannah");
+      collection.addSharedGame(godOfWar, "HANNAH");
+      collection.addSharedGame(doom, "hannah");
+
+      assertEquals(1, collection.getAllFriends().size());
+      assertEquals(2, hannah.getSharedGames().size());
+    }
+
+    @Test void sameGameCannotBeSharedTwiceWithTheSameFriend()
+    {
+      collection.addSharedGame(godOfWar, "Hannah");
+
+      assertThrows(IllegalArgumentException.class, () -> collection.addSharedGame(godOfWar, "Hannah"));
+    }
+
+    @Test void addSharedGameThrowsExceptionsCorrectly()
+    {
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.addSharedGame(new Game(9, "Smth", "Other",
+              2000, ""), "Anna"));
+      assertThrows(IllegalArgumentException.class, () -> collection.addSharedGame(null, "Hannah"));
+      assertThrows(IllegalArgumentException.class, () -> collection.addSharedGame(godOfWar, null));
+      assertThrows(IllegalArgumentException.class, () -> collection.addSharedGame(godOfWar, "  "));
+      assertThrows(IllegalArgumentException.class,
+          () -> collection.addSharedGame(godOfWar, "a".repeat(Friend.MAX_NAME_LENGTH + 1)));
+    }
+
+    @Test void getListManagerReturnsTheSameManager()
+    {
+      assertNotNull(collection.getListManager());
+      assertSame(collection.getListManager(), collection.getListManager());
+    }
+  }
 }
