@@ -1007,4 +1007,95 @@ public class ApplicationTest
       assertEquals(2, all.size());
     }
   }
+
+  static class ProfileTest
+  {
+    private Profile profile;
+    private Game godOfWar;
+
+    @BeforeEach void setUp()
+    {
+      profile = new Profile();
+      godOfWar = new Game(1, "God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+    }
+
+    private Game game(int id)
+    {
+      return new Game(id, "Game " + id, "Other", 2000, "");
+    }
+
+    @Test void defaultSettingsWorksCorrectly()
+    {
+      assertEquals("Gamer", profile.getNickname());
+      assertEquals("", profile.getDescription());
+      assertEquals(0, profile.getProfileGames().size());
+    }
+
+    @Test void setNicknameWorksCorrectly()
+    {
+      profile.setNickname("  Saul ");
+      assertEquals("Saul", profile.getNickname());
+
+      assertThrows(IllegalArgumentException.class, () -> profile.setNickname(null));
+      assertThrows(IllegalArgumentException.class, () -> profile.setNickname(""));
+      assertThrows(IllegalArgumentException.class, () -> profile.setNickname("   "));
+      assertThrows(IllegalArgumentException.class,
+          () -> profile.setNickname("n".repeat(Profile.MAX_NICKNAME_LENGTH + 1)));
+
+      assertEquals("Saul", profile.getNickname());
+
+      profile.setNickname("n".repeat(Profile.MAX_NICKNAME_LENGTH));
+      assertEquals(Profile.MAX_NICKNAME_LENGTH, profile.getNickname().length());
+    }
+
+    @Test void setDescriptionWorksCorrectly()
+    {
+      profile.setDescription("  I love this game    ");
+      assertEquals("I love this game", profile.getDescription());
+
+      profile.setDescription(null);
+      assertEquals("", profile.getDescription());
+
+      profile.setDescription("d".repeat(Profile.MAX_DESCRIPTION_LENGTH));
+      assertEquals(Profile.MAX_DESCRIPTION_LENGTH, profile.getDescription().length());
+
+      assertThrows(IllegalArgumentException.class,
+          () -> profile.setDescription("d".repeat(Profile.MAX_DESCRIPTION_LENGTH + 1)));
+    }
+
+    @Test void addAndRemoveProfileGameWorksCorrectly()
+    {
+      profile.addProfileGame(godOfWar);
+      assertTrue(profile.getProfileGames().contains(godOfWar));
+
+      assertThrows(IllegalArgumentException.class, () -> profile.addProfileGame(godOfWar));
+
+      profile.removeProfileGame(godOfWar);
+      assertEquals(0, profile.getProfileGames().size());
+    }
+
+    @Test void profileShowsNumberOfGamesCorrectly()
+    {
+      for (int id = 1; id <= Profile.MAX_PROFILE_GAMES; id++)
+      {
+        profile.addProfileGame(game(id));
+      }
+      assertEquals(Profile.MAX_PROFILE_GAMES, profile.getProfileGames().size());
+
+      assertThrows(IllegalArgumentException.class,
+          () -> profile.addProfileGame(game(Profile.MAX_PROFILE_GAMES + 1)));
+
+      profile.removeProfileGame(game(1));
+      profile.addProfileGame(game(100));
+      assertEquals(Profile.MAX_PROFILE_GAMES, profile.getProfileGames().size());
+    }
+
+    @Test void toStringWorksCorrectly()
+    {
+      assertEquals("Gamer", profile.toString());
+      profile.setDescription("Just for testing");
+      assertEquals("Gamer - Just for testing", profile.toString());
+    }
+  }
 }
