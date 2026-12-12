@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Rich picture: Game Collection</title>
+  <desc id="d">A gamer with many PC games from different stores struggles to keep an overview. The Game Collection application gives the gamer one collection with lists, progress, statistics and shared games.</desc>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker>
+    <style>
+      .t{font-size:15px;fill:#1f2933}.s{font-size:13px;fill:#52606d}.h{font-size:16px;font-weight:bold;fill:#14365e}
+      .box{fill:#f1f5f9;stroke:#94a3b8;stroke-width:1.5}.bub{fill:#fff;stroke:#64748b;stroke-width:1.5}
+      .bad{font-size:13px;fill:#b91c1c}.ln{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a)}
+      .dot{stroke:#64748b;stroke-width:2;stroke-dasharray:3 6;fill:none}
+    </style>
+  </defs>
+  <rect width="1000" height="720" fill="#fff"/>
+  <text x="30" y="40" font-size="26" font-weight="bold" fill="#14365e">Game Collection</text>
+
+  <!-- thought bubbles -->
+  <g class="bub"><rect x="150" y="60" width="250" height="40" rx="20"/><rect x="420" y="60" width="270" height="40" rx="20"/><rect x="710" y="60" width="270" height="40" rx="20"/></g>
+  <text class="t" x="275" y="85" text-anchor="middle">What should I play today?</text>
+  <text class="t" x="555" y="85" text-anchor="middle">What was that strategy game called?</text>
+  <text class="t" x="845" y="85" text-anchor="middle">How many hours have I played?</text>
+  <path class="dot" d="M275 100 L440 210 M555 100 L500 205 M845 100 L560 215"/>
+
+  <!-- gamer -->
+  <circle cx="500" cy="235" r="22" fill="#fff" stroke="#1d4e89" stroke-width="3"/>
+  <path d="M500 257 V315 M500 275 L465 300 M500 275 L535 300 M500 315 L475 355 M500 315 L525 355" stroke="#1d4e89" stroke-width="3" fill="none"/>
+  <text x="500" y="382" text-anchor="middle" font-size="20" font-weight="bold" fill="#1d4e89">Gamer</text>
+  <text class="s" x="500" y="400" text-anchor="middle">the only user</text>
+
+  <!-- friend -->
+  <circle cx="90" cy="215" r="20" fill="#fff" stroke="#334155" stroke-width="3"/>
+  <path d="M90 235 V290 M90 252 L60 275 M90 252 L120 275 M90 290 L68 330 M90 290 L112 330" stroke="#334155" stroke-width="3" fill="none"/>
+  <text x="90" y="355" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f2933">Friend</text>
+  <path class="ln" d="M130 270 C230 270 330 285 440 295"/>
+  <text class="s" x="140" y="238">recommends games,</text><text class="s" x="140" y="254">shares games</text>
+
+  <!-- stores -->
+  <rect x="800" y="190" width="150" height="100" rx="8" class="box"/>
+  <text class="h" x="875" y="220" text-anchor="middle">Stores &amp;</text><text class="h" x="875" y="240" text-anchor="middle">launchers</text>
+  <text class="s" x="875" y="265" text-anchor="middle">Steam, Epic, ...</text>
+  <path class="ln" d="M800 245 C700 250 620 270 560 290"/>
+  <text class="bad" x="640" y="305">games spread over many places</text>
+  <text class="bad" x="640" y="322">- hard to keep an overview</text>
+
+  <!-- arrow gamer to app -->
+  <path class="ln" d="M500 410 L500 450"/>
+  <text class="s" x="515" y="436">adds, edits, searches, plays</text>
+
+  <!-- application / collection -->
+  <rect x="150" y="455" width="700" height="150" rx="10" class="box"/>
+  <text class="h" x="170" y="482">THE GAME COLLECTION (desktop application, one user)</text>
+  <text class="t" x="170" y="510">Genres: Action, Adventure, RPG, Shooter,</text>
+  <text class="t" x="170" y="530">Strategy, Simulation, Sports, Racing,</text>
+  <text class="t" x="170" y="550">Puzzle, Other</text>
+  <text class="t" x="170" y="578">Lists: Favorites, Planned, Hidden</text>
+  <text class="t" x="520" y="510">One game: title, genre, release year,</text>
+  <text class="t" x="520" y="530">developer, status, play time, notes</text>
+  <text class="t" x="520" y="558">Status: Not started, In progress, Completed</text>
+  <text class="t" x="520" y="578">Also: statistics, shared games, profile</text>
+
+  <!-- activities -->
+  <text class="h" x="30" y="633">GAMER'S ACTIVITIES</text>
+  <g class="box"><rect x="30" y="645" width="130" height="34" rx="5"/><rect x="180" y="645" width="130" height="34" rx="5"/><rect x="330" y="645" width="150" height="34" rx="5"/><rect x="500" y="645" width="140" height="34" rx="5"/><rect x="660" y="645" width="150" height="34" rx="5"/><rect x="830" y="645" width="140" height="34" rx="5"/></g>
+  <g class="t" text-anchor="middle"><text x="95" y="667">Add a game</text><text x="245" y="667">Edit game info</text><text x="405" y="667">Search, filter, sort</text><text x="570" y="667">Organize in lists</text><text x="735" y="667">Track play &amp; status</text><text x="900" y="667">View statistics</text></g>
+  <text class="s" x="30" y="708">Wishes: one overview of all my games - find games fast - see my progress and hours played.</text>
+</svg>

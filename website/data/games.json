@@ -1,0 +1,10 @@
+[
+  { "id": 1, "title": "The Witcher 3: Wild Hunt", "genre": "RPG", "releaseYear": 2015, "developer": "CD Projekt Red", "status": "Completed", "playtimeHours": 120.5 },
+  { "id": 2, "title": "Hades", "genre": "Action", "releaseYear": 2020, "developer": "Supergiant Games", "status": "Completed", "playtimeHours": 45 },
+  { "id": 3, "title": "Civilization VI", "genre": "Strategy", "releaseYear": 2016, "developer": "Firaxis Games", "status": "In progress", "playtimeHours": 62.5 },
+  { "id": 4, "title": "Portal 2", "genre": "Puzzle", "releaseYear": 2011, "developer": "Valve", "status": "Completed", "playtimeHours": 9 },
+  { "id": 5, "title": "Stardew Valley", "genre": "Simulation", "releaseYear": 2016, "developer": "ConcernedApe", "status": "In progress", "playtimeHours": 80 },
+  { "id": 6, "title": "Counter-Strike 2", "genre": "Shooter", "releaseYear": 2023, "developer": "Valve", "status": "In progress", "playtimeHours": 210 },
+  { "id": 7, "title": "Forza Horizon 5", "genre": "Racing", "releaseYear": 2021, "developer": "Playground Games", "status": "Not started", "playtimeHours": 0 },
+  { "id": 8, "title": "The Legend of Zelda: Breath of the Wild", "genre": "Adventure", "releaseYear": 2017, "developer": "Nintendo", "status": "Not started", "playtimeHours": 0 }
+]
