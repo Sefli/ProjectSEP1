@@ -1098,4 +1098,27 @@ public class ApplicationTest
       assertEquals("Gamer - Just for testing", profile.toString());
     }
   }
+
+  static class GamerTest
+  {
+    @Test void newGamerHasAProfileAndAnEmptyCollection()
+    {
+      Gamer gamer = new Gamer();
+      assertNotNull(gamer.getProfile());
+      assertNotNull(gamer.getGameCollection());
+
+      assertEquals(0, gamer.getGameCollection().getAllGames().size());
+      assertEquals(0, gamer.getProfile().getProfileGames().size());
+    }
+
+    @Test void twoDistinctGamersHaveUniqueData()
+    {
+      Gamer first = new Gamer();
+      Gamer second = new Gamer();
+
+      first.getGameCollection().addGame("God of War", "Adventure",
+          2022,  "Santa Monica Studio");
+      assertEquals(0, second.getGameCollection().getAllGames().size());
+    }
+  }
 }
